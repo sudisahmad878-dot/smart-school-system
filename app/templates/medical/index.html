@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Medical Records{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Medical Records</span>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Medical Records</h1></div>
+  <div class="page-actions">
+    <a href="{{ url_for('add_medical') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Record</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Student</th><th>Blood</th><th>Height/Weight</th>
+          <th>Allergies</th><th>Doctor</th><th>Last Checkup</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in records %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ m.first_name }} {{ m.last_name }}</td>
+          <td><span class="badge badge-danger">{{ m.blood_group or '—' }}</span></td>
+          <td>{{ m.height or '—' }}cm / {{ m.weight or '—' }}kg</td>
+          <td>{{ m.allergies[:40] ~ '…' if m.allergies and m.allergies|length > 40 else (m.allergies or '—') }}</td>
+          <td>{{ m.doctor_name or '—' }}</td>
+          <td>{{ m.last_checkup or '—' }}</td>
+          <td>
+            <a href="{{ url_for('edit_medical', id=m.record_id) }}" class="btn btn-sm btn-info">
+              <i class="fas fa-edit"></i>
+            </a>
+            <form method="POST" action="{{ url_for('delete_medical', id=m.record_id) }}"
+                  onsubmit="return confirm('Delete this record?')" style="display:inline">
+              <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted">No records found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

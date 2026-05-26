@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if session_obj else 'Schedule' }} Online Class{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('online_classes') }}">Online Classes</a><span class="sep">/</span><span>{{ 'Edit' if session_obj else 'Schedule' }}</span>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">{{ 'Edit' if session_obj else 'Schedule New' }} Online Class</h1>
+</div>
+
+<div class="card">
+<div class="card-body">
+
+<form method="POST">
+
+  <div class="form-group">
+    <label>Title <span class="text-danger">*</span></label>
+    <input class="form-control" name="title" placeholder="e.g. Math Live Session" required
+           value="{{ session_obj.title if session_obj else '' }}">
+  </div>
+
+  <div class="form-row">
+    <div class="form-group col-md-4">
+      <label>Class</label>
+      <select class="form-control" name="class_id">
+        <option value="">— Select Class —</option>
+        {% for c in classes %}
+        <option value="{{ c.class_id }}"
+          {% if session_obj and session_obj.class_id == c.class_id %}selected{% endif %}>
+          {{ c.class_name }} {{ c.section }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group col-md-4">
+      <label>Subject</label>
+      <select class="form-control" name="subject_id">
+        <option value="">— Select Subject —</option>
+        {% for s in subjects %}
+        <option value="{{ s.subject_id }}"
+          {% if session_obj and session_obj.subject_id == s.subject_id %}selected{% endif %}>
+          {{ s.subject_name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group col-md-4">
+      <label>Teacher</label>
+      <select class="form-control" name="teacher_id">
+        <option value="">— Select Teacher —</option>
+        {% for t in teachers %}
+        <option value="{{ t.teacher_id }}"
+          {% if session_obj and session_obj.teacher_id == t.teacher_id %}selected{% endif %}>
+          {{ t.first_name }} {{ t.last_name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group col-md-3">
+      <label>Platform</label>
+      <select class="form-control" name="platform">
+        {% for p in ['Zoom','Google Meet','Teams','Other'] %}
+        <option value="{{ p }}"
+          {% if session_obj and session_obj.platform == p %}selected{% endif %}>
+          {{ p }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group col-md-4">
+      <label>Scheduled Date & Time <span class="text-danger">*</span></label>
+      <input class="form-control" type="datetime-local" name="scheduled_datetime" required
+             value="{{ session_obj.scheduled_datetime.strftime('%Y-%m-%dT%H:%M') if session_obj and session_obj.scheduled_datetime else '' }}">
+    </div>
+
+    <div class="form-group col-md-2">
+      <label>Duration (minutes)</label>
+      <input class="form-control" type="number" name="duration_minutes" min="5" placeholder="60"
+             value="{{ session_obj.duration_minutes if session_obj else '60' }}">
+    </div>
+
+    <div class="form-group col-md-3">
+      <label>Status</label>
+      <select class="form-control" name="status">
+        {% for s in ['Scheduled','Ongoing','Completed','Cancelled'] %}
+        <option value="{{ s }}"
+          {% if session_obj and session_obj.status == s %}selected{% elif not session_obj and s == 'Scheduled' %}selected{% endif %}>
+          {{ s }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Meeting Link</label>
+    <input class="form-control" type="url" name="meeting_link" placeholder="https://zoom.us/j/..."
+           value="{{ session_obj.meeting_link if session_obj else '' }}">
+  </div>
+
+  <div class="form-group">
+    <label>Recording Link</label>
+    <input class="form-control" type="url" name="recording_link" placeholder="https://..."
+           value="{{ session_obj.recording_link if session_obj else '' }}">
+  </div>
+
+  <div class="form-group">
+    <label>Notes</label>
+    <textarea class="form-control" name="notes" rows="3" placeholder="Any additional notes...">{{ session_obj.notes if session_obj else '' }}</textarea>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">
+      <i class="fas fa-save"></i> {{ 'Update Class' if session_obj else 'Schedule Class' }}
+    </button>
+    <a href="{{ url_for('online_classes') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+
+</form>
+
+</div>
+</div>
+{% endblock %}

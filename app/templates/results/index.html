@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Results Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-poll"></i> Exam Results</h1>
+    <p class="page-subtitle">Student academic result management</p>
+  </div>
+
+  <div class="page-actions">
+    <a href="{{ url_for('add_result') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Add Result
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Result Records ({{ results|length }} entries)</h3>
+  </div>
+
+  <div class="card-body p-0">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Roll No</th>
+          <th>Exam</th>
+          <th>Subject</th>
+          <th>Marks</th>
+          <th>Grade</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+      {% for r in results %}
+      <tr>
+        <td><strong>{{ r.first_name }} {{ r.last_name }}</strong></td>
+        <td>{{ r.roll_number }}</td>
+        <td>{{ r.exam_name }}<br><small class="text-muted">{{ r.exam_type }}</small></td>
+        <td>{{ r.subject_name }}</td>
+        <td>{{ r.marks_obtained }} / {{ r.total_marks }}</td>
+        <td>
+          <span class="badge {% if r.grade in ['A+','A'] %}badge-success{% elif r.grade == 'B' %}badge-info{% elif r.grade == 'F' %}badge-danger{% else %}badge-warning{% endif %}">
+            {{ r.grade }}
+          </span>
+        </td>
+        <td>
+          {% if r.is_pass %}
+            <span class="badge badge-success">Pass</span>
+          {% else %}
+            <span class="badge badge-danger">Fail</span>
+          {% endif %}
+        </td>
+        <td>
+          <form method="POST" action="{{ url_for('delete_result', id=r.result_id) }}" class="d-inline">
+            <button type="submit" class="btn btn-sm btn-danger"
+              onclick="return confirm('Delete this result?')">
+              <i class="fas fa-trash"></i>
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8" class="text-center text-muted py-4">
+          No results found. <a href="{{ url_for('add_result') }}">Add first result</a>.
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

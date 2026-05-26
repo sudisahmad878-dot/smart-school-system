@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Edit Book{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('library') }}">Library</a><span class="sep">/</span><span>Edit</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Edit Book</h1><p class="page-subtitle">Update library book record</p></div>
+  <a href="{{ url_for('library') }}" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card"><div class="card-body">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Title <span class="req">*</span></label>
+        <input type="text" name="title" class="form-control" required value="{{ book.title }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Author</label>
+        <input type="text" name="author" class="form-control" value="{{ book.author or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">ISBN</label>
+        <input type="text" name="isbn" class="form-control" value="{{ book.isbn or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Publisher</label>
+        <input type="text" name="publisher" class="form-control" value="{{ book.publisher or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Edition</label>
+        <input type="text" name="edition" class="form-control" value="{{ book.edition or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Publication Year</label>
+        <input type="number" name="publication_year" class="form-control" value="{{ book.publication_year or '' }}" min="1900" max="2099">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <input type="text" name="category" class="form-control" value="{{ book.category or '' }}" placeholder="e.g. Science, Math, Fiction">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Total Copies</label>
+        <input type="number" name="total_copies" class="form-control" value="{{ book.total_copies }}" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Available Copies</label>
+        <input type="number" name="available_copies" class="form-control" value="{{ book.available_copies }}" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location / Shelf</label>
+        <input type="text" name="location" class="form-control" value="{{ book.location or '' }}" placeholder="e.g. Shelf A-3">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price</label>
+        <input type="number" name="price" class="form-control" step="0.01" value="{{ book.price or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-control">
+          {% for s in ['Available', 'Unavailable', 'Lost', 'Damaged'] %}
+          <option value="{{ s }}" {{ 'selected' if book.status == s }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Book</button>
+      <a href="{{ url_for('library') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

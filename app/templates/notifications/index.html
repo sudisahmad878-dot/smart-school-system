@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Notifications</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Notifications</h1><p class="page-subtitle">{{ notifications|length }} notification(s)</p></div>
+  <div class="page-actions">
+    {% if session.user_role in ['SuperAdmin','Admin','Teacher'] %}
+    <a href="{{ url_for('add_notification') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Send Notification</a>
+    {% endif %}
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>Title</th><th>Type</th><th>Audience</th><th>Priority</th><th>Sent By</th><th>Date</th>
+          {% if session.user_role in ['SuperAdmin','Admin'] %}<th>Actions</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for n in notifications %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td>
+              <div class="fw-600">{{ n.title }}</div>
+              <div class="text-xs text-muted">{{ n.message[:80] }}{% if n.message|length > 80 %}…{% endif %}</div>
+            </td>
+            <td><span class="badge badge-info">{{ n.notification_type }}</span></td>
+            <td>{{ n.target_audience or 'All' }}{% if n.class_name %} — {{ n.class_name }} {{ n.section }}{% endif %}</td>
+            <td>
+              <span class="badge badge-{{ 'danger' if n.priority=='Urgent' or n.priority=='High' else 'warning' if n.priority=='Normal' else 'gray' }}">{{ n.priority }}</span>
+            </td>
+            <td>{{ n.sent_by_name or '—' }}</td>
+            <td>{{ n.created_at.strftime('%d %b %Y, %H:%M') if n.created_at else '—' }}</td>
+            {% if session.user_role in ['SuperAdmin','Admin'] %}
+            <td>
+              <form method="POST" action="{{ url_for('delete_notification', id=n.notification_id) }}" style="display:inline" onsubmit="return confirm('Delete this notification?')">
+                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+            {% endif %}
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="empty-cell">No notifications yet. <a href="{{ url_for('add_notification') }}">Send one?</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

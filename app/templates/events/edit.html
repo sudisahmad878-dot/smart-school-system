@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Edit Event{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('events') }}">Events</a><span class="sep">/</span><span>Edit</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Edit Event</h1><p class="page-subtitle">Update event information</p></div>
+  <a href="{{ url_for('events') }}" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card"><div class="card-body">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Event Name <span class="req">*</span></label>
+        <input type="text" name="event_name" class="form-control" required value="{{ event.event_name }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Event Type</label>
+        <select name="event_type" class="form-control">
+          {% for t in ['Academic', 'Sports', 'Cultural', 'Workshop', 'Meeting'] %}
+          <option value="{{ t }}" {{ 'selected' if event.event_type == t }}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Event Date <span class="req">*</span></label>
+        <input type="date" name="event_date" class="form-control" required
+               value="{{ event.event_date.strftime('%Y-%m-%d') if event.event_date else '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Venue</label>
+        <input type="text" name="venue" class="form-control" value="{{ event.venue or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Organizer</label>
+        <input type="text" name="organizer" class="form-control" value="{{ event.organizer or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-control">
+          {% for s in ['Upcoming', 'Ongoing', 'Completed', 'Cancelled'] %}
+          <option value="{{ s }}" {{ 'selected' if event.status == s }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group form-group-full">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control" rows="3">{{ event.description or '' }}</textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Event</button>
+      <a href="{{ url_for('events') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

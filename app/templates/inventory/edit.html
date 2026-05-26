@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Edit Inventory Item{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('inventory') }}">Inventory</a><span class="sep">/</span><span>Edit</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Edit Inventory Item</h1><p class="page-subtitle">Update asset details</p></div>
+  <a href="{{ url_for('inventory') }}" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card"><div class="card-body">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Item Name <span class="req">*</span></label>
+        <input type="text" name="item_name" class="form-control" required value="{{ item.item_name }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Item Code</label>
+        <input type="text" name="item_code" class="form-control" value="{{ item.item_code or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <input type="text" name="category" class="form-control" value="{{ item.category or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantity</label>
+        <input type="number" name="quantity" class="form-control" value="{{ item.quantity or 0 }}" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Unit</label>
+        <input type="text" name="unit" class="form-control" value="{{ item.unit or '' }}" placeholder="e.g. Pcs, Kg, Ltr">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Unit Price</label>
+        <input type="number" name="unit_price" class="form-control" step="0.01" value="{{ item.unit_price or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Condition</label>
+        <select name="condition_status" class="form-control">
+          {% for c in ['Good', 'Fair', 'Poor', 'Disposed'] %}
+          <option value="{{ c }}" {{ 'selected' if item.condition_status == c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location</label>
+        <input type="text" name="location" class="form-control" value="{{ item.location or '' }}">
+      </div>
+      <div class="form-group form-group-full">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" class="form-control" rows="2">{{ item.notes or '' }}</textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Item</button>
+      <a href="{{ url_for('inventory') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

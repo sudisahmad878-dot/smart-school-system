@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}AI Analytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="fas fa-brain"></i> AI Analytics</h1>
+  <p class="page-subtitle">Intelligent performance insights for students</p></div>
+  <div class="page-actions">
+    <form method="POST" action="{{ url_for('generate_analytics') }}">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-sync"></i> Generate Analytics</button>
+    </form>
+  </div>
+</div>
+
+<div class="stats-grid mb-4">
+  <div class="stat-card">
+    <div class="stat-icon bg-success"><i class="fas fa-chart-line"></i></div>
+    <div class="stat-body"><h3>{{ "%.1f"|format(avg_marks) }}%</h3><p>Avg Marks</p></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon bg-danger"><i class="fas fa-exclamation-triangle"></i></div>
+    <div class="stat-body"><h3>{{ risk_distribution.get('High', 0) }}</h3><p>High Risk Students</p></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon bg-warning"><i class="fas fa-minus-circle"></i></div>
+    <div class="stat-body"><h3>{{ risk_distribution.get('Medium', 0) }}</h3><p>Medium Risk</p></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon bg-info"><i class="fas fa-arrow-up"></i></div>
+    <div class="stat-body"><h3>{{ trend_distribution.get('Improving', 0) }}</h3><p>Improving</p></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Student Performance Analytics</h3></div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead><tr>
+        <th>Student</th><th>Class</th><th>Attendance %</th>
+        <th>Avg Marks</th><th>Predicted Grade</th>
+        <th>Trend</th><th>Risk</th><th>Last Analyzed</th>
+      </tr></thead>
+      <tbody>
+      {% for a in analytics %}
+      <tr>
+        <td><strong>{{ a.first_name }} {{ a.last_name }}</strong><br><small class="text-muted">{{ a.roll_number }}</small></td>
+        <td>{{ a.class_name or '-' }}</td>
+        <td>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill {% if a.attendance_percentage < 60 %}bg-danger{% elif a.attendance_percentage < 75 %}bg-warning{% else %}bg-success{% endif %}"
+                 style="width:{{ a.attendance_percentage }}%"></div>
+          </div>
+          {{ a.attendance_percentage }}%
+        </td>
+        <td>{{ "%.1f"|format(a.average_marks) }}</td>
+        <td><span class="badge badge-grade">{{ a.predicted_grade }}</span></td>
+        <td>
+          {% if a.performance_trend == 'Improving' %}<span class="badge badge-success">↑ Improving</span>
+          {% elif a.performance_trend == 'Declining' %}<span class="badge badge-danger">↓ Declining</span>
+          {% else %}<span class="badge badge-secondary">→ Stable</span>{% endif %}
+        </td>
+        <td>
+          {% if a.risk_level == 'High' %}<span class="badge badge-danger">High</span>
+          {% elif a.risk_level == 'Medium' %}<span class="badge badge-warning">Medium</span>
+          {% else %}<span class="badge badge-success">Low</span>{% endif %}
+        </td>
+        <td>{{ a.last_analyzed.strftime('%d-%m-%Y') if a.last_analyzed else '-' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-center text-muted py-4">No analytics data yet. Click <strong>Generate Analytics</strong> to start.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Submit Assignment{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-upload"></i> Submit Assignment</h1>
+  <a href="{{ url_for('assignments') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="row">
+  <!-- Assignment Details -->
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header"><h5><i class="fas fa-info-circle"></i> Assignment Details</h5></div>
+      <div class="card-body">
+        <p><strong>Title:</strong> {{ assignment.title }}</p>
+        <p><strong>Subject:</strong> {{ assignment.subject_name or 'N/A' }}</p>
+        <p><strong>Teacher:</strong> {{ assignment.teacher_name or 'N/A' }}</p>
+        <p><strong>Assigned:</strong> {{ assignment.assigned_date }}</p>
+        <p><strong>Due Date:</strong>
+          <span class="{{ 'text-danger' if today > assignment.due_date else 'text-success' }}">
+            {{ assignment.due_date }}
+            {% if today > assignment.due_date %}<span class="badge badge-danger">Overdue</span>{% endif %}
+          </span>
+        </p>
+        <p><strong>Total Marks:</strong> {{ assignment.total_marks }}</p>
+        {% if assignment.description %}
+        <p><strong>Description:</strong><br>{{ assignment.description }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Submission Form -->
+  <div class="col-md-7">
+    {% if existing %}
+    <div class="alert alert-info">
+      <i class="fas fa-check-circle"></i>
+      You have already submitted this assignment on {{ existing.submission_date }}.
+      Status: <strong>{{ existing.status }}</strong>
+      {% if existing.marks_awarded %} | Marks: <strong>{{ existing.marks_awarded }}</strong>{% endif %}
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="card-header"><h5><i class="fas fa-paper-plane"></i> Your Submission</h5></div>
+      <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+          {% if not session.reference_id %}
+          <div class="form-group">
+            <label>Student</label>
+            <select name="student_id" class="form-control" required>
+              <option value="">— Select Student —</option>
+              {% for s in students %}
+              <option value="{{ s.student_id }}">{{ s.first_name }} {{ s.last_name }} ({{ s.roll_number }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endif %}
+          <div class="form-group">
+            <label>Remarks / Comments</label>
+            <textarea name="remarks" class="form-control" rows="4"
+                      placeholder="Add any comments or notes about your submission..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Attach File (optional)</label>
+            <input type="file" name="file" class="form-control-file"
+                   accept=".pdf,.doc,.docx,.txt,.zip,.jpg,.png">
+            <small class="text-muted">Accepted: PDF, DOC, DOCX, TXT, ZIP, Images</small>
+          </div>
+          {% if today > assignment.due_date %}
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            Deadline has passed. Your submission will be marked as <strong>Late</strong>.
+          </div>
+          {% endif %}
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-paper-plane"></i> Submit Assignment
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

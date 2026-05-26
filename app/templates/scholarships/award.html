@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Award Scholarship{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('scholarships') }}">Scholarships</a><span class="sep">/</span><span>Award</span>{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Award Scholarship to Student</h1>
+</div>
+
+<div class="card">
+<div class="card-body">
+
+<form method="POST">
+
+  <select name="scholarship_id">
+    <option>— Select Scholarship —</option>
+    {% for s in scholarships %}
+    <option value="{{ s.scholarship_id }}">{{ s.scholarship_name }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="student_id">
+    <option>— Select Student —</option>
+    {% for s in students %}
+    <option value="{{ s.student_id }}">{{ s.first_name }} {{ s.last_name }}</option>
+    {% endfor %}
+  </select>
+
+  <input type="date" name="awarded_date">
+  <input type="date" name="valid_until">
+  <textarea name="remarks" placeholder="Remarks"></textarea>
+
+  <button type="submit">Award</button>
+
+</form>
+
+</div>
+</div>
+
+{% endblock %}

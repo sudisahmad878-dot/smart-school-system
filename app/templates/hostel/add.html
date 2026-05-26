@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if hostel else "Add" }} Hostel{% endblock %}
+{% block content %}
+
+<h1>{{ "Edit" if hostel else "Add Hostel" }}</h1>
+
+<form method="POST">
+  <input name="hostel_name" placeholder="Hostel Name" value="{{ hostel.hostel_name if hostel else '' }}">
+
+  <select name="hostel_type">
+    <option value="Boys">Boys</option>
+    <option value="Girls">Girls</option>
+  </select>
+
+  <input name="total_rooms" placeholder="Total Rooms">
+  <input name="total_capacity" placeholder="Capacity">
+  <input name="warden_name" placeholder="Warden Name">
+  <input name="warden_phone" placeholder="Phone">
+  <input name="monthly_fee" placeholder="Monthly Fee">
+
+  <textarea name="facilities" placeholder="Facilities">{{ hostel.facilities if hostel else '' }}</textarea>
+
+  <button type="submit">Save</button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Fee Structure{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-layer-group"></i> Fee Structure</h1>
+  <a href="{{ url_for('fees') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Fee Management</a>
+</div>
+
+<!-- Add Fee Structure Form -->
+<div class="card mb-4">
+  <div class="card-header"><h5><i class="fas fa-plus-circle"></i> Add Fee Structure</h5></div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('add_fee_structure') }}" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Class (optional)</label>
+        <select name="class_id" class="form-control">
+          <option value="">All Classes</option>
+          {% for c in classes %}
+          <option value="{{ c.class_id }}">{{ c.class_name }} {{ c.section }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Fee Type *</label>
+        <select name="fee_type" class="form-control" required>
+          <option>Tuition</option><option>Admission</option><option>Exam</option>
+          <option>Library</option><option>Transport</option><option>Hostel</option>
+          <option>Sports</option><option>Lab</option><option>Other</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Amount (Rs.) *</label>
+        <input type="number" name="amount" class="form-control" step="0.01" required placeholder="0.00">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Frequency *</label>
+        <select name="frequency" class="form-control" required>
+          <option>Monthly</option><option>Quarterly</option>
+          <option>Semi-Annual</option><option>Annual</option><option>One-Time</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Academic Year</label>
+        <input type="text" name="academic_year" class="form-control" value="2024-25">
+      </div>
+      <div class="col-md-1 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save"></i></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Fee Structure Table -->
+<div class="card">
+  <div class="card-body">
+    {% if structures %}
+    <table class="table table-hover">
+      <thead>
+        <tr><th>#</th><th>Class</th><th>Fee Type</th><th>Amount</th>
+            <th>Frequency</th><th>Year</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for s in structures %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ s.class_name ~ ' ' ~ s.section if s.class_name else 'All Classes' }}</td>
+          <td><span class="badge badge-info">{{ s.fee_type }}</span></td>
+          <td><strong>Rs. {{ "%.2f"|format(s.amount) }}</strong></td>
+          <td>{{ s.frequency }}</td>
+          <td>{{ s.academic_year }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('toggle_fee_structure', id=s.fee_structure_id) }}" style="display:inline">
+              <button type="submit" class="badge badge-{{ 'success' if s.is_active else 'secondary' }} border-0">
+                {{ 'Active' if s.is_active else 'Inactive' }}
+              </button>
+            </form>
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('delete_fee_structure', id=s.fee_structure_id) }}"
+                  onsubmit="return confirm('Delete this fee structure?')" style="display:inline">
+              <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-4"><p class="text-muted">No fee structure defined yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

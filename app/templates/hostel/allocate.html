@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Hostel Allocation{% endblock %}
+{% block breadcrumb %}
+<span class="sep">/</span><a href="{{ url_for('hostel') }}">Hostel</a>
+<span class="sep">/</span><span>Allocate Student</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-bed"></i> Allocate Student to Hostel Room</h1>
+    <p class="page-subtitle">Assign an available room to a student</p>
+  </div>
+  <a href="{{ url_for('hostel_allocations') }}" class="btn btn-secondary">
+    <i class="fas fa-list"></i> View All Allocations
+  </a>
+</div>
+
+{% if not rooms %}
+<div class="card" style="border-left:4px solid #e53935;">
+  <div class="card-body" style="padding:1.5rem;text-align:center;">
+    <i class="fas fa-door-closed" style="font-size:2.5rem;color:#ccc;display:block;margin-bottom:.75rem;"></i>
+    <h4 style="color:#c62828;">No Available Rooms Found</h4>
+    <p class="text-muted">
+      All hostel rooms are either full or no rooms have been added yet.<br>
+      Please add rooms to a hostel first, then come back to allocate.
+    </p>
+    <a href="{{ url_for('hostel') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Go to Hostels &amp; Add Rooms
+    </a>
+  </div>
+</div>
+{% else %}
+<div class="card col-md-7">
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-user-graduate"></i> Select Student <span class="text-danger">*</span></label>
+        <select name="student_id" class="form-control" required>
+          <option value="">— Choose Student —</option>
+          {% for s in students %}
+          <option value="{{ s.student_id }}">{{ s.name }} ({{ s.roll_number }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-door-open"></i> Select Room <span class="text-danger">*</span></label>
+        <select name="room_id" class="form-control" required>
+          <option value="">— Choose Available Room —</option>
+          {% for r in rooms %}
+          <option value="{{ r.room_id }}">
+            {{ r.hostel_name }} ({{ r.hostel_type }}) — Room {{ r.room_number }}
+            [{{ r.room_type }},
+             {% set free = (r.capacity or 2) - (r.occupied_beds or 0) %}
+             {{ free }} bed{{ 's' if free != 1 else '' }} free]
+          </option>
+          {% endfor %}
+        </select>
+        <small class="form-text text-muted">{{ rooms|length }} room(s) with free beds available.</small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-calendar-alt"></i> Check-In Date <span class="text-danger">*</span></label>
+        <input type="date" name="check_in_date" class="form-control" required value="{{ today_date }}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-money-bill"></i> Monthly Fee (Rs.)</label>
+        <input type="number" name="monthly_fee" class="form-control" step="0.01" placeholder="0.00" min="0">
+      </div>
+
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save"></i> Allocate Room
+        </button>
+        <a href="{{ url_for('hostel') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Attendance Report{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('reports') }}">Reports</a><span class="sep">/</span><span>Attendance</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Attendance Report</h1><p class="page-subtitle">Monthly class-wise attendance summary</p></div>
+</div>
+<div class="card mb-2">
+  <form method="GET" class="filter-form">
+    <div class="filter-group"><i class="fas fa-door-open"></i>
+      <select name="class_id">
+        <option value="">-- Select Class --</option>
+        {% for c in classes %}<option value="{{ c.class_id }}" {% if selected_class==c.class_id|string %}selected{% endif %}>{{ c.class_name }} {{ c.section }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="filter-group"><i class="fas fa-calendar"></i>
+      <input type="month" name="month" value="{{ month }}" style="border:none;background:transparent"/>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Generate</button>
+    {% if data %}<button type="button" onclick="window.print()" class="btn btn-ghost"><i class="fas fa-print"></i> Print</button>{% endif %}
+  </form>
+</div>
+
+{% if data %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Attendance — {{ month }}</div>
+    <span class="badge badge-info">{{ data|length }} students</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>Student</th><th>Roll No</th><th>Total Days</th><th>Present</th><th>Absent</th><th>Late</th><th>Attendance %</th></tr>
+        </thead>
+        <tbody>
+          {% for r in data %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td class="fw-600">{{ r.first_name }} {{ r.last_name }}</td>
+            <td class="mono">{{ r.roll_number }}</td>
+            <td>{{ r.total_days }}</td>
+            <td class="text-success fw-600">{{ r.present }}</td>
+            <td class="text-danger">{{ r.absent }}</td>
+            <td class="text-warning">{{ r.late }}</td>
+            <td>
+              {% set pct = r.pct or 0 %}
+              <span class="badge badge-{{ 'success' if pct >= 75 else 'warning' if pct >= 50 else 'danger' }}">{{ pct }}%</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% elif selected_class %}
+<div class="card"><div class="card-body text-center text-muted" style="padding:2rem">No attendance data found for the selected class and month.</div></div>
+{% else %}
+<div class="card"><div class="card-body text-center text-muted" style="padding:2rem"><i class="fas fa-chart-pie" style="font-size:2.5rem;opacity:.2"></i><br/>Select a class and month to generate the report.</div></div>
+{% endif %}
+{% endblock %}

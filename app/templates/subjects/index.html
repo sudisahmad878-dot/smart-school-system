@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Subjects{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Subjects</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Subjects</h1>
+    <p class="page-subtitle">{{ subjects|length }} subject(s) registered</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('add_subject') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Subject</a>
+  </div>
+</div>
+<div class="card"><div class="card-body p-0"><div class="table-wrap"><table class="data-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Subject Name</th>
+      <th>Code</th>
+      <th>Class</th>
+      <th>Teacher</th>
+      <th>Total Marks</th>
+      <th>Pass Marks</th>
+      <th>Type</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for s in subjects %}
+  <tr>
+    <td>{{ loop.index }}</td>
+    <td><strong>{{ s.subject_name }}</strong></td>
+    <td><span class="badge badge-info">{{ s.subject_code }}</span></td>
+    <td>{{ s.class_name ~ ' ' ~ s.section if s.class_name else '—' }}</td>
+    <td>{{ s.teacher_name if s.teacher_name else '—' }}</td>
+    <td>{{ s.total_marks }}</td>
+    <td>{{ s.passing_marks }}</td>
+    <td><span class="badge badge-secondary">{{ s.subject_type }}</span></td>
+    <td style="white-space:nowrap;">
+      <a href="{{ url_for('view_subject', subject_id=s.subject_id) }}" class="btn btn-sm btn-ghost" title="View"><i class="fas fa-eye"></i></a>
+      <a href="{{ url_for('edit_subject', subject_id=s.subject_id) }}" class="btn btn-sm btn-ghost" title="Edit"><i class="fas fa-edit"></i></a>
+      <form method="POST" action="{{ url_for('delete_subject', subject_id=s.subject_id) }}" style="display:inline" onsubmit="return confirm('Delete this subject?')">
+        <button class="btn btn-sm btn-danger" title="Delete"><i class="fas fa-trash"></i></button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="9" class="text-center text-muted" style="padding:2rem;">No subjects found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div></div>
+{% endblock %}

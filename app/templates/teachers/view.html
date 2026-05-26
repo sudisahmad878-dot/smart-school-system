@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Teacher Profile{% endblock %}
+{% block breadcrumb %}
+  <a href="{{ url_for('teachers') }}">Teachers</a>
+  <span>/</span><span>Profile</span>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Teacher Profile</h1>
+    <p class="page-subtitle">{{ teacher.first_name }} {{ teacher.last_name }}</p>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('edit_teacher', id=teacher.teacher_id) }}" class="btn btn-primary"><i class="fas fa-edit"></i> Edit</a>
+    <a href="{{ url_for('teachers') }}" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
+  </div>
+</div>
+<div class="detail-grid">
+  <div class="card">
+    <div class="card-body text-center profile-card-body">
+      <div class="profile-avatar-lg" style="background:hsl(210,55%,45%)">
+        {{ teacher.first_name[0] }}{{ teacher.last_name[0] }}
+      </div>
+      <h2>{{ teacher.first_name }} {{ teacher.last_name }}</h2>
+      <p class="text-muted">{{ teacher.specialization or 'Teacher' }}</p>
+      <span class="badge badge-{{ 'success' if teacher.status=='Active' else 'warning' if teacher.status=='On Leave' else 'danger' }}">{{ teacher.status }}</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Details</h3></div>
+    <div class="card-body">
+      <div class="detail-row"><span class="detail-label">Employee ID</span><span class="detail-value mono">{{ teacher.employee_id }}</span></div>
+      <div class="detail-row"><span class="detail-label">Gender</span><span class="detail-value">{{ teacher.gender }}</span></div>
+      <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">{{ teacher.email }}</span></div>
+      <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value">{{ teacher.phone or '—' }}</span></div>
+      <div class="detail-row"><span class="detail-label">Qualification</span><span class="detail-value">{{ teacher.qualification or '—' }}</span></div>
+      <div class="detail-row"><span class="detail-label">Experience</span><span class="detail-value">{{ teacher.experience_years or 0 }} years</span></div>
+      <div class="detail-row"><span class="detail-label">Joining Date</span><span class="detail-value">{{ teacher.joining_date.strftime('%d %b %Y') if teacher.joining_date else '—' }}</span></div>
+      <div class="detail-row"><span class="detail-label">Salary</span><span class="detail-value">PKR {{ '{:,.2f}'.format(teacher.salary) if teacher.salary else '—' }}</span></div>
+      <div class="detail-row"><span class="detail-label">Address</span><span class="detail-value">{{ teacher.address or '—' }}</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

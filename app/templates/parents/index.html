@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Parents Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="fas fa-users"></i> Parents / Guardians</h1>
+  <p class="page-subtitle">Parent-teacher communication and records</p></div>
+  <div class="page-actions">
+    <a href="{{ url_for('add_parent') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Parent</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Parent Records ({{ parents|length }} total)</h3></div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead><tr>
+        <th>Name</th><th>Relation</th><th>Phone</th><th>Email</th>
+        <th>Children</th><th>Occupation</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+      {% for p in parents %}
+      <tr>
+        <td><strong>{{ p.first_name }} {{ p.last_name }}</strong></td>
+        <td><span class="badge badge-info">{{ p.relation }}</span></td>
+        <td>{{ p.phone }}</td>
+        <td>{{ p.email or '-' }}</td>
+        <td>{{ p.children or '-' }}</td>
+        <td>{{ p.occupation or '-' }}</td>
+        <td>
+          <a href="{{ url_for('edit_parent', id=p.parent_id) }}" class="btn btn-sm btn-ghost"><i class="fas fa-edit"></i></a>
+          <form method="POST" action="{{ url_for('delete_parent', id=p.parent_id) }}" class="d-inline">
+            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this parent record?')">
+              <i class="fas fa-trash"></i>
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-center text-muted py-4">No parent records found. <a href="{{ url_for('add_parent') }}">Add one</a>.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

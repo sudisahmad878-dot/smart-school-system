@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Rooms — {{ hostel_info.hostel_name }}{% endblock %}
+{% block breadcrumb %}
+<span class="sep">/</span><a href="{{ url_for('hostel') }}">Hostel</a>
+<span class="sep">/</span><span>{{ hostel_info.hostel_name }} Rooms</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-door-open"></i> {{ hostel_info.hostel_name }}</h1>
+    <p class="page-subtitle">{{ hostel_info.hostel_type }} Hostel — Room Management</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('hostel_allocate') }}" class="btn btn-success">
+      <i class="fas fa-user-plus"></i> Allocate Student
+    </a>
+    <a href="{{ url_for('add_hostel_room', hostel_id=hostel_info.hostel_id) }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Add Room
+    </a>
+    <a href="{{ url_for('hostel') }}" class="btn btn-secondary">
+      <i class="fas fa-arrow-left"></i> Back to Hostels
+    </a>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="stats-row" style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+  {% set total_rooms = rooms|length %}
+  {% set available_rooms = rooms|selectattr('status','equalto','Available')|list|length %}
+  {% set full_rooms = rooms|selectattr('status','equalto','Full')|list|length %}
+  {% set maint_rooms = rooms|selectattr('status','equalto','Maintenance')|list|length %}
+  <div class="stat-card" style="flex:1;min-width:130px;background:#e8f5e9;border-radius:8px;padding:1rem;text-align:center;">
+    <div style="font-size:1.8rem;font-weight:700;color:#2e7d32;">{{ total_rooms }}</div>
+    <div style="color:#555;font-size:.85rem;">Total Rooms</div>
+  </div>
+  <div class="stat-card" style="flex:1;min-width:130px;background:#e3f2fd;border-radius:8px;padding:1rem;text-align:center;">
+    <div style="font-size:1.8rem;font-weight:700;color:#1565c0;">{{ available_rooms }}</div>
+    <div style="color:#555;font-size:.85rem;">Available</div>
+  </div>
+  <div class="stat-card" style="flex:1;min-width:130px;background:#fff3e0;border-radius:8px;padding:1rem;text-align:center;">
+    <div style="font-size:1.8rem;font-weight:700;color:#e65100;">{{ full_rooms }}</div>
+    <div style="color:#555;font-size:.85rem;">Full</div>
+  </div>
+  <div class="stat-card" style="flex:1;min-width:130px;background:#fce4ec;border-radius:8px;padding:1rem;text-align:center;">
+    <div style="font-size:1.8rem;font-weight:700;color:#b71c1c;">{{ maint_rooms }}</div>
+    <div style="color:#555;font-size:.85rem;">Maintenance</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Room No.</th>
+          <th>Type</th>
+          <th>Floor</th>
+          <th>Capacity</th>
+          <th>Occupied</th>
+          <th>Free Beds</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rooms %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><strong>{{ r.room_number }}</strong></td>
+          <td>{{ r.room_type }}</td>
+          <td>{{ r.floor or '—' }}</td>
+          <td>{{ r.capacity }}</td>
+          <td>{{ r.occupied_beds }}</td>
+          <td>
+            {% set free = r.capacity - r.occupied_beds %}
+            <span style="font-weight:600;color:{% if free > 0 %}#2e7d32{% else %}#b71c1c{% endif %};">
+              {{ free }}
+            </span>
+          </td>
+          <td>
+            <span class="badge badge-{% if r.status == 'Available' %}success{% elif r.status == 'Full' %}danger{% else %}warning{% endif %}">
+              {{ r.status }}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('hostel_allocate') }}" class="btn btn-xs btn-success"
+               title="Allocate Student" {% if r.status != 'Available' or r.capacity <= r.occupied_beds %}style="opacity:.5;pointer-events:none;"{% endif %}>
+              <i class="fas fa-user-plus"></i>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" class="text-center py-4">
+            <i class="fas fa-door-closed" style="font-size:2rem;color:#ccc;display:block;margin-bottom:.5rem;"></i>
+            No rooms added yet.
+            <a href="{{ url_for('add_hostel_room', hostel_id=hostel_info.hostel_id) }}">Add the first room</a>.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

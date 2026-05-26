@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Biometric Attendance{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Biometric Attendance</span>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Biometric Attendance System</h1>
+    <p class="page-subtitle">Fingerprint-based smart attendance records</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('add_biometric') }}" class="btn btn-primary">
+      <i class="fas fa-fingerprint"></i> Log Entry
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Full Name</th>
+            <th>Username</th>
+            <th>User Type</th>
+            <th>Scan Type</th>
+            <th>Date &amp; Time</th>
+            <th>Fingerprint ID</th>
+            <th>Device</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in records %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td class="fw-600">{{ b.full_name or b.username }}</td>
+            <td>{{ b.username }}</td>
+            <td>
+              <span class="badge badge-{{
+                'primary' if b.user_type == 'Student' else
+                'info' if b.user_type == 'Teacher' else
+                'warning' if b.user_type == 'Staff' else 'gray'
+              }}">{{ b.user_type }}</span>
+            </td>
+            <td>
+              <span class="badge badge-{{ 'success' if b.scan_type == 'Check-In' else 'danger' }}">
+                <i class="fas fa-{{ 'sign-in-alt' if b.scan_type == 'Check-In' else 'sign-out-alt' }}"></i>
+                {{ b.scan_type }}
+              </span>
+            </td>
+            <td>{{ b.scan_datetime.strftime('%d %b %Y, %H:%M') if b.scan_datetime else '—' }}</td>
+            <td class="text-mono">{{ b.fingerprint_id or '—' }}</td>
+            <td>{{ b.device_id or '—' }}</td>
+            <td>{{ b.location or '—' }}</td>
+            <td>
+              <span class="badge badge-{{
+                'success' if b.status == 'Verified' else
+                'danger' if b.status == 'Failed' else 'warning'
+              }}">{{ b.status or 'Verified' }}</span>
+            </td>
+            <td>{{ b.remarks or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="11" class="empty-cell">No biometric records found. <a href="{{ url_for('add_biometric') }}">Log an entry?</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Edit Exam{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('exams') }}">Examinations</a><span class="sep">/</span><span>Edit</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Edit Exam</h1><p class="page-subtitle">Update examination details</p></div>
+  <a href="{{ url_for('exams') }}" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card">
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Exam Name <span class="req">*</span></label>
+          <input type="text" name="exam_name" class="form-control" required value="{{ exam.exam_name }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Exam Type <span class="req">*</span></label>
+          <select name="exam_type" class="form-control" required>
+            {% for t in ['Unit Test', 'Mid Term', 'Final', 'Mock', 'Quiz'] %}
+            <option value="{{ t }}" {{ 'selected' if exam.exam_type == t }}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Class</label>
+          <select name="class_id" class="form-control">
+            <option value="">All Classes</option>
+            {% for c in classes %}
+            <option value="{{ c.class_id }}" {{ 'selected' if exam.class_id == c.class_id }}>{{ c.class_name }} {{ c.section }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <select name="subject_id" class="form-control">
+            <option value="">All Subjects</option>
+            {% for s in subjects %}
+            <option value="{{ s.subject_id }}" {{ 'selected' if exam.subject_id == s.subject_id }}>{{ s.subject_name }} ({{ s.subject_code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Exam Date <span class="req">*</span></label>
+          <input type="date" name="exam_date" class="form-control" required
+                 value="{{ exam.exam_date.strftime('%Y-%m-%d') if exam.exam_date else '' }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Start Time</label>
+          <input type="time" name="start_time" class="form-control"
+                 value="{{ exam.start_time.strftime('%H:%M') if exam.start_time else '' }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Time</label>
+          <input type="time" name="end_time" class="form-control"
+                 value="{{ exam.end_time.strftime('%H:%M') if exam.end_time else '' }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Marks <span class="req">*</span></label>
+          <input type="number" name="total_marks" class="form-control" required value="{{ exam.total_marks }}" min="1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Passing Marks <span class="req">*</span></label>
+          <input type="number" name="passing_marks" class="form-control" required value="{{ exam.passing_marks }}" min="1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Exam Hall</label>
+          <input type="text" name="exam_hall" class="form-control" value="{{ exam.exam_hall or '' }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Academic Year</label>
+          <input type="text" name="academic_year" class="form-control" value="{{ exam.academic_year or '' }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-control">
+            {% for s in ['Scheduled', 'Ongoing', 'Completed', 'Cancelled'] %}
+            <option value="{{ s }}" {{ 'selected' if exam.status == s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Exam</button>
+        <a href="{{ url_for('exams') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

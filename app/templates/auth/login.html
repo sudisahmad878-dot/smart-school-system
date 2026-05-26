@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Login — {{ school_name }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+<style>
+
+  /* ══════════════════════════════════════════════
+     ALL VARIABLES DEFINED — nothing will be blank
+     ══════════════════════════════════════════════ */
+  :root {
+    --bg-deep:        #1C0E04;
+    --bg-card:        #FFFDF7;
+    --bg-input:       #FAF4E6;
+    --primary:        #C8982A;
+    --primary-dark:   #8B6510;
+    --primary-light:  #F5D170;
+    --accent:         #6B2D2D;
+    --text-primary:   #1C1208;
+    --text-secondary: #3D2B0F;
+    --text-muted:     #6B5530;
+    --border:         rgba(200,152,42,.40);
+    --gold:           #F5D170;
+  }
+
+  /* ── Page wrapper ── */
+  .login-page {
+    min-height: 100vh;
+    display: flex;
+    background: #1C0E04;
+  }
+
+  /* ══════════════════════════════════════════════
+     LEFT PANEL — dark mahogany so ALL text shows
+     ══════════════════════════════════════════════ */
+  .login-visual {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(150deg, #3A1A06 0%, #6B2D2D 40%, #2E1A06 75%, #1C0E04 100%);
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* subtle dot pattern overlay */
+  .login-visual::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  /* gold glow top-right */
+  .login-visual::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    top: -80px; right: -80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,152,42,.15), transparent 70%);
+    pointer-events: none;
+  }
+
+  .visual-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 420px;
+  }
+
+  /* graduation cap icon box */
+  .visual-icon {
+    width: 100px; height: 100px;
+    background: rgba(200,152,42,0.18);
+    border-radius: 28px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 2rem;
+    font-size: 2.8rem;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(200,152,42,0.35);
+    color: #F5D170;                    /* gold icon */
+  }
+
+  /* MAIN TITLE — bright gold, fully visible */
+  .visual-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+    color: #F5D170;                    /* ← bright gold */
+    text-shadow: 0 2px 20px rgba(0,0,0,0.6);
+  }
+
+  /* SUBTITLE — warm ivory, clearly readable */
+  .visual-subtitle {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 2.5rem;
+    color: rgba(253,246,227,0.88);     /* ← warm ivory */
+  }
+
+  .visual-features {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    text-align: left;
+  }
+
+  /* FEATURE CHIPS — ivory text on dark semi-transparent gold bg */
+  .feature-chip {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    background: rgba(200,152,42,0.12);
+    border: 1px solid rgba(200,152,42,0.28);
+    border-radius: 12px;
+    padding: .75rem 1.25rem;
+    font-size: .9rem;
+    backdrop-filter: blur(6px);
+    color: rgba(253,246,227,0.92);     /* ← ivory white */
+    font-weight: 500;
+  }
+  .feature-chip i {
+    color: #F5D170;                    /* ← gold icons */
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* ══════════════════════════════════════════════
+     RIGHT PANEL — clean warm white form
+     ══════════════════════════════════════════════ */
+  .login-form-side {
+    width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    background: #FFFDF7;
+    border-left: 1px solid rgba(200,152,42,.20);
+    position: relative;
+  }
+
+  /* gold top accent line */
+  .login-form-side::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #8B6510, #F5D170, #C8982A, #C07050);
+  }
+
+  .form-card { width: 100%; max-width: 400px; }
+  .form-header { margin-bottom: 2.5rem; }
+
+  /* WELCOME BACK heading — near black */
+  .form-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: #1C1208;                    /* ← near black */
+    margin-bottom: .5rem;
+  }
+
+  /* subtext — dark warm brown */
+  .form-header p {
+    color: #5A3E18;                    /* ← dark brown */
+    font-size: .95rem;
+  }
+
+  .form-group { margin-bottom: 1.4rem; }
+
+  /* INPUT LABELS — dark walnut */
+  .form-group label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 700;
+    color: #3D2B0F;                    /* ← dark walnut */
+    margin-bottom: .5rem;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+
+  .input-wrap { position: relative; }
+
+  .input-wrap i {
+    position: absolute;
+    left: 1rem; top: 50%;
+    transform: translateY(-50%);
+    color: #8B6510;
+    font-size: .9rem;
+  }
+
+  /* INPUT FIELDS — dark text on cream background */
+  .input-wrap input {
+    width: 100%;
+    padding: .85rem 1rem .85rem 2.75rem;
+    background: #FAF4E6;               /* ← cream */
+    border: 1.5px solid rgba(200,152,42,.40);
+    border-radius: 10px;
+    color: #1C1208;                    /* ← dark text */
+    font-family: 'DM Sans', sans-serif;
+    font-size: .95rem;
+    transition: .2s;
+  }
+  .input-wrap input::placeholder {
+    color: #9C8050;
+  }
+  .input-wrap input:focus {
+    border-color: #C8982A;
+    background: #FDF6E3;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(200,152,42,0.18);
+    color: #1C1208;
+  }
+
+  .input-toggle {
+    position: absolute;
+    right: 1rem; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    color: #8B6510; cursor: pointer; padding: 0;
+  }
+
+  /* SIGN IN BUTTON — gold gradient, dark text */
+  .btn-login {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, #8B6510 0%, #C8982A 55%, #F5D170 100%);
+    border: none;
+    border-radius: 10px;
+    color: #1C1208;                    /* ← dark text on gold */
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    gap: .6rem;
+    transition: .25s;
+    letter-spacing: .03em;
+    margin-top: .5rem;
+    box-shadow: 0 4px 20px rgba(200,152,42,0.35);
+  }
+  .btn-login:hover {
+    background: linear-gradient(135deg, #C8982A 0%, #F5D170 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 28px rgba(200,152,42,0.50);
+    color: #1C1208;
+  }
+  .btn-login:active { transform: translateY(0); }
+
+  /* HINT BOX — dark text on pale gold */
+  .login-hint {
+    background: #FDF6E3;
+    border: 1px solid rgba(200,152,42,.35);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-top: 1.5rem;
+    font-size: .85rem;
+    color: #4A3010;                    /* ← dark readable */
+  }
+  .login-hint strong { color: #2E1A06; }
+
+  /* FLASH MESSAGES */
+  .flash-login {
+    padding: .85rem 1.1rem;
+    border-radius: 10px;
+    margin-bottom: 1.2rem;
+    display: flex; align-items: center; gap: .75rem;
+    font-size: .9rem;
+  }
+  .flash-danger  { background: rgba(180,40,30,.10); border: 1px solid rgba(180,40,30,.30); color: #8B1A10; }
+  .flash-success { background: rgba(60,110,40,.10);  border: 1px solid rgba(60,110,40,.30);  color: #2A5A18; }
+  .flash-warning { background: #FDF6E3;              border: 1px solid rgba(200,152,42,.35); color: #6A4808; }
+
+  @media(max-width:900px){
+    .login-visual { display: none; }
+    .login-form-side { width: 100%; padding: 2rem 1.5rem; }
+  }
+
+</style>
+</head>
+<body>
+<div class="login-page">
+
+  <!-- LEFT — Visual Side -->
+  <div class="login-visual">
+    <div class="visual-content">
+      <div class="visual-icon"><i class="fas fa-graduation-cap"></i></div>
+      <h1 class="visual-title">Smart School Management System</h1>
+      <p class="visual-subtitle">A comprehensive 3-dimensional platform integrating academics, administration, and communication.</p>
+      <div class="visual-features">
+        <div class="feature-chip"><i class="fas fa-database"></i>Centralized Academic Records</div>
+        <div class="feature-chip"><i class="fas fa-chart-line"></i>Real-time Analytics &amp; Reports</div>
+        <div class="feature-chip"><i class="fas fa-shield-alt"></i>Secure Role-Based Access</div>
+        <div class="feature-chip"><i class="fas fa-bell"></i>Instant Parent Notifications</div>
+        <div class="feature-chip"><i class="fas fa-hand-holding-usd"></i>Digital Fee Management</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT — Form Side -->
+  <div class="login-form-side">
+    <div class="form-card">
+      <div class="form-header">
+        <h2>Welcome Back</h2>
+        <p>Sign in to access your school management portal</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash-login flash-{{ category }}">
+            <i class="fas {% if category=='danger' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('login') }}" autocomplete="off">
+        <div class="form-group">
+          <label for="username">Username or Email</label>
+          <div class="input-wrap">
+            <i class="fas fa-user"></i>
+            <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required/>
+            <button type="button" class="input-toggle" onclick="togglePw()">
+              <i class="fas fa-eye" id="eyeIcon"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">
+          <i class="fas fa-sign-in-alt"></i> Sign In to Portal
+        </button>
+      </form>
+
+      <div class="login-hint">
+        <strong>Default credentials:</strong> Username <strong>admin</strong> —
+        Password: <strong>Admin@123</strong>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+function togglePw(){
+  const inp = document.getElementById('password');
+  const ico = document.getElementById('eyeIcon');
+  if(inp.type === 'password'){ inp.type = 'text'; ico.className = 'fas fa-eye-slash'; }
+  else { inp.type = 'password'; ico.className = 'fas fa-eye'; }
+}
+</script>
+</body>
+</html>

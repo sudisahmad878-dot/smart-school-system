@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block breadcrumb %}
+  <span class="sep">/</span><span>Dashboard</span>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Title -->
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Overview of your school's performance and activities</p>
+  </div>
+  <div class="page-actions">
+    <span class="date-badge"><i class="far fa-calendar-alt"></i> <span id="dashDate"></span></span>
+  </div>
+</div>
+
+<!-- ── STAT CARDS ─────────────────────────────────────────────── -->
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+    <div class="stat-body">
+      <span class="stat-value" data-count="{{ stats.total_students }}">0</span>
+      <span class="stat-label">Total Students</span>
+    </div>
+    <a href="{{ url_for('students') }}" class="stat-link">View All <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card stat-green">
+    <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+    <div class="stat-body">
+      <span class="stat-value" data-count="{{ stats.total_teachers }}">0</span>
+      <span class="stat-label">Teachers</span>
+    </div>
+    <a href="{{ url_for('teachers') }}" class="stat-link">View All <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card stat-purple">
+    <div class="stat-icon"><i class="fas fa-door-open"></i></div>
+    <div class="stat-body">
+      <span class="stat-value" data-count="{{ stats.total_classes }}">0</span>
+      <span class="stat-label">Classes</span>
+    </div>
+    <a href="{{ url_for('classes') }}" class="stat-link">Manage <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card stat-amber">
+    <div class="stat-icon"><i class="fas fa-hand-holding-usd"></i></div>
+    <div class="stat-body">
+      <span class="stat-value">Rs {{ '{:,.0f}'.format(stats.monthly_collection) }}</span>
+      <span class="stat-label">Monthly Collection</span>
+    </div>
+    <a href="{{ url_for('fees') }}" class="stat-link">Fee Records <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card stat-red">
+    <div class="stat-icon"><i class="fas fa-exclamation-circle"></i></div>
+    <div class="stat-body">
+      <span class="stat-value" data-count="{{ stats.pending_fees }}">0</span>
+      <span class="stat-label">Pending Fees</span>
+    </div>
+    <a href="{{ url_for('fees') }}?status=Pending" class="stat-link">Collect Now <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card stat-teal">
+    <div class="stat-icon"><i class="fas fa-clipboard-check"></i></div>
+    <div class="stat-body">
+      <span class="stat-value" data-count="{{ stats.today_present }}">0</span>
+      <span class="stat-label">Present Today</span>
+    </div>
+    <a href="{{ url_for('attendance') }}" class="stat-link">Take Attendance <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card stat-orange">
+    <div class="stat-icon"><i class="fas fa-calendar-star"></i></div>
+    <div class="stat-body">
+      <span class="stat-value" data-count="{{ stats.upcoming_events }}">0</span>
+      <span class="stat-label">Upcoming Events</span>
+    </div>
+    <a href="#events-section" class="stat-link">See Events <i class="fas fa-arrow-right"></i></a>
+  </div>
+
+  <div class="stat-card stat-indigo">
+    <div class="stat-icon"><i class="fas fa-book"></i></div>
+    <div class="stat-body">
+      <span class="stat-value" data-count="{{ stats.available_books }}">0</span>
+      <span class="stat-label">Library Books</span>
+    </div>
+    <a href="#" class="stat-link">Library <i class="fas fa-arrow-right"></i></a>
+  </div>
+</div>
+
+<!-- ── CHARTS + QUICK INFO ────────────────────────────────────── -->
+<div class="dash-grid">
+
+  <!-- Attendance Today Donut -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fas fa-chart-pie"></i> Today's Attendance</h3>
+    </div>
+    <div class="card-body" style="display:flex;align-items:center;gap:2rem;flex-wrap:wrap;">
+      <canvas id="attChart" width="160" height="160" style="max-width:160px;"></canvas>
+      <div class="att-legend">
+        {% set present = today_att.present or 0 %}
+        {% set absent  = today_att.absent  or 0 %}
+        {% set late    = today_att.late    or 0 %}
+        {% set total   = present + absent + late %}
+        <div class="legend-item"><span class="dot dot-green"></span>Present — <strong>{{ present }}</strong></div>
+        <div class="legend-item"><span class="dot dot-red"></span>Absent — <strong>{{ absent }}</strong></div>
+        <div class="legend-item"><span class="dot dot-amber"></span>Late — <strong>{{ late }}</strong></div>
+        {% if total > 0 %}
+        <div class="legend-pct">{{ ((present/total)*100)|round(1) }}% attendance rate</div>
+        {% endif %}
+      </div>
+    </div>
+    <script id="attData" type="application/json">
+      {"present":{{ present }},"absent":{{ absent }},"late":{{ late }}}
+    </script>
+  </div>
+
+  <!-- Fee Collection Chart -->
+  <div class="card card-wide">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fas fa-chart-bar"></i> Fee Collection (Last 6 Months)</h3>
+    </div>
+    <div class="card-body">
+      <canvas id="feeChart" height="200"></canvas>
+    </div>
+    <script id="feeChartData" type="application/json">
+      {{ fee_chart | tojson }}
+    </script>
+  </div>
+
+  <!-- Outstanding fees -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fas fa-exclamation-triangle"></i> Fee Status</h3>
+    </div>
+    <div class="card-body">
+      <div class="mini-stat-list">
+        <div class="mini-stat">
+          <span class="ms-label">Total Collected (Month)</span>
+          <span class="ms-value text-green">Rs {{ '{:,.0f}'.format(stats.monthly_collection) }}</span>
+        </div>
+        <div class="mini-stat">
+          <span class="ms-label">Pending / Overdue</span>
+          <span class="ms-value text-red">{{ stats.pending_fees }} Records</span>
+        </div>
+        <div class="mini-stat">
+          <span class="ms-label">Complaints Pending</span>
+          <span class="ms-value text-amber">{{ stats.pending_complaints }}</span>
+        </div>
+      </div>
+      <a href="{{ url_for('fees') }}" class="btn btn-sm btn-outline" style="margin-top:1rem;display:inline-flex;">
+        <i class="fas fa-hand-holding-usd"></i> Manage Fees
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ── RECENT STUDENTS + NOTIFICATIONS ───────────────────────── -->
+<div class="dash-grid">
+
+  <!-- Recent Students -->
+  <div class="card card-wide">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fas fa-user-plus"></i> Recently Added Students</h3>
+      <a href="{{ url_for('add_student') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> Add Student</a>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Roll No</th><th>Student Name</th><th>Class</th><th>Admission</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for s in recent_students %}
+            <tr>
+              <td class="mono">{{ s.roll_number }}</td>
+              <td>
+                <div class="name-cell">
+                  <div class="avatar-xs">{{ s.first_name[0] }}</div>
+                  {{ s.first_name }} {{ s.last_name }}
+                </div>
+              </td>
+              <td>{{ s.class_name or '—' }} {{ s.section or '' }}</td>
+              <td>{{ s.admission_date.strftime('%d %b %Y') if s.admission_date else '—' }}</td>
+              <td><span class="badge badge-{{ 'success' if s.status=='Active' else 'danger' }}">{{ s.status }}</span></td>
+              <td><a href="{{ url_for('view_student', student_id=s.student_id) }}" class="btn btn-xs btn-ghost"><i class="fas fa-eye"></i></a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="empty-cell">No students found</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer">
+      <a href="{{ url_for('students') }}" class="link-all">View all students <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+
+  <!-- Recent Notifications -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fas fa-bell"></i> Latest Notifications</h3>
+      <a href="{{ url_for('add_notification') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i></a>
+    </div>
+    <div class="card-body p-0">
+      <div class="notif-list">
+        {% for n in notifications %}
+        <div class="notif-item">
+          <div class="notif-icon notif-{{ n.notification_type|lower }}">
+            <i class="fas {% if n.notification_type=='Fee' %}fa-hand-holding-usd{% elif n.notification_type=='Exam' %}fa-file-alt{% elif n.notification_type=='Event' %}fa-calendar{% elif n.notification_type=='Emergency' %}fa-exclamation{% else %}fa-bell{% endif %}"></i>
+          </div>
+          <div class="notif-body">
+            <span class="notif-title">{{ n.title }}</span>
+            <span class="notif-meta">{{ n.target_audience }} · {{ n.created_at.strftime('%d %b') if n.created_at else '' }}</span>
+          </div>
+          <span class="priority-dot priority-{{ n.priority|lower }}"></span>
+        </div>
+        {% else %}
+        <div class="empty-cell p-4">No notifications</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card-footer">
+      <a href="{{ url_for('notifications') }}" class="link-all">All notifications <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</div>
+
+<!-- ── UPCOMING EVENTS ────────────────────────────────────────── -->
+<div class="card">
+  <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <h3 class="card-title"><i class="fas fa-tasks"></i> Active Assignments</h3>
+    <a href="{{ url_for('assignments') }}" class="btn btn-sm btn-ghost">View All</a>
+  </div>
+  <div class="card-body p-0">
+    {% if recent_assignments %}
+    <table class="data-table" style="font-size:.85rem;">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Subject</th>
+          <th>Class</th>
+          <th>Due Date</th>
+          <th>Marks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in recent_assignments %}
+        <tr>
+          <td>
+            <a href="{{ url_for('view_assignment', id=a.assignment_id) }}" style="font-weight:600;">{{ a.title }}</a>
+          </td>
+          <td>{{ a.subject_name or '—' }}</td>
+          <td>{{ (a.class_name ~ ' ' ~ a.section) if a.class_name else '—' }}</td>
+          <td>
+            <span class="{% if a.due_date and a.due_date|string < today %}text-danger{% endif %}">
+              {{ a.due_date }}
+            </span>
+          </td>
+          <td>{{ a.total_marks }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center text-muted" style="padding:2rem;">
+      <i class="fas fa-tasks" style="font-size:2rem;opacity:.2;display:block;margin-bottom:.5rem;"></i>
+      No active assignments. <a href="{{ url_for('add_assignment') }}">Create one</a>.
+    </div>
+    {% endif %}
+  </div>
+  <div class="card-footer">
+    <a href="{{ url_for('add_assignment') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> New Assignment</a>
+  </div>
+</div>
+
+<div id="events-section" class="card">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-calendar-star"></i> Upcoming Events</h3>
+  </div>
+  <div class="card-body">
+    {% if upcoming_events %}
+    <div class="events-strip">
+      {% for ev in upcoming_events %}
+      <div class="event-card">
+        <div class="event-date">
+          <span class="ev-day">{{ ev.event_date.strftime('%d') if ev.event_date else '' }}</span>
+          <span class="ev-month">{{ ev.event_date.strftime('%b') if ev.event_date else '' }}</span>
+        </div>
+        <div class="event-info">
+          <span class="event-name">{{ ev.event_name }}</span>
+          <span class="event-type"><i class="fas fa-tag"></i> {{ ev.event_type }}</span>
+        </div>
+        <span class="badge badge-{{ 'warning' if ev.status=='Upcoming' else 'success' }}">{{ ev.status }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-cell">No upcoming events scheduled.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── Date display
+document.getElementById('dashDate').textContent = new Date().toLocaleDateString('en-PK',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+// ── Counter animation
+document.querySelectorAll('.stat-value[data-count]').forEach(el=>{
+  const target=parseInt(el.dataset.count)||0;
+  let current=0;
+  const step=Math.max(1,Math.ceil(target/40));
+  const timer=setInterval(()=>{
+    current=Math.min(current+step,target);
+    el.textContent=current.toLocaleString();
+    if(current>=target)clearInterval(timer);
+  },30);
+});
+
+// ── Donut chart (vanilla Canvas)
+(function(){
+  const raw=JSON.parse(document.getElementById('attData').textContent);
+  const canvas=document.getElementById('attChart');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const total=raw.present+raw.absent+raw.late||1;
+  const segments=[
+    {value:raw.present,color:'#10b981'},
+    {value:raw.absent, color:'#ef4444'},
+    {value:raw.late,   color:'#f59e0b'}
+  ];
+  let start=-Math.PI/2;
+  ctx.clearRect(0,0,160,160);
+  segments.forEach(s=>{
+    const sweep=(s.value/total)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(80,80);
+    ctx.arc(80,80,72,start,start+sweep);
+    ctx.closePath();
+    ctx.fillStyle=s.color;
+    ctx.fill();
+    start+=sweep;
+  });
+  // donut hole
+  ctx.beginPath();ctx.arc(80,80,46,0,Math.PI*2);
+  ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg-card').trim()||'#1e293b';
+  ctx.fill();
+  // center text
+  ctx.fillStyle='#f1f5f9';
+  ctx.font='bold 18px Syne,sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  const pct=raw.present+raw.absent+raw.late>0?Math.round(raw.present/total*100):0;
+  ctx.fillText(pct+'%',80,80);
+})();
+
+// ── Bar chart for fees
+(function(){
+  const raw=JSON.parse(document.getElementById('feeChartData').textContent||'[]');
+  const canvas=document.getElementById('feeChart');
+  if(!canvas||!raw.length){return;}
+  const ctx=canvas.getContext('2d');
+  const labels=raw.map(r=>r.month);
+  const values=raw.map(r=>parseFloat(r.total)||0);
+  const maxV=Math.max(...values,1);
+  const W=canvas.offsetWidth||canvas.width;
+  const H=200;
+  canvas.width=W;canvas.height=H;
+  const pad={l:40,r:20,t:20,b:30};
+  const barW=Math.min(50,((W-pad.l-pad.r)/labels.length)-12);
+  ctx.clearRect(0,0,W,H);
+
+  // Grid lines
+  for(let i=0;i<=4;i++){
+    const y=pad.t+((H-pad.t-pad.b)/4)*i;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);
+    ctx.strokeStyle='rgba(148,163,184,0.12)';ctx.lineWidth=1;ctx.stroke();
+  }
+
+  // Bars
+  labels.forEach((label,i)=>{
+    const x=pad.l+i*((W-pad.l-pad.r)/labels.length)+(((W-pad.l-pad.r)/labels.length)-barW)/2;
+    const barH=((values[i]/maxV)*(H-pad.t-pad.b));
+    const y=H-pad.b-barH;
+    const grad=ctx.createLinearGradient(0,y,0,H-pad.b);
+    grad.addColorStop(0,'#6366f1');grad.addColorStop(1,'#a78bfa');
+    ctx.fillStyle=grad;
+    ctx.beginPath();
+    const r=6;
+    ctx.moveTo(x+r,y);ctx.lineTo(x+barW-r,y);
+    ctx.quadraticCurveTo(x+barW,y,x+barW,y+r);
+    ctx.lineTo(x+barW,H-pad.b);ctx.lineTo(x,H-pad.b);ctx.lineTo(x,y+r);
+    ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+    ctx.fill();
+    // Label
+    ctx.fillStyle='rgba(148,163,184,0.8)';
+    ctx.font='11px DM Sans,sans-serif';ctx.textAlign='center';
+    ctx.fillText(label,x+barW/2,H-pad.b+14);
+  });
+})();
+</script>
+{% endblock %}

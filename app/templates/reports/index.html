@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Reports</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Institutional Reports</h1><p class="page-subtitle">Generate, view and print comprehensive reports</p></div>
+</div>
+
+<div class="grid-3" style="gap:1rem">
+  <a href="{{ url_for('attendance_report_main') }}" class="card card-hover" style="text-decoration:none">
+    <div class="card-body" style="text-align:center;padding:2rem 1.5rem">
+      <div class="stat-icon blue" style="margin:0 auto 1rem;width:56px;height:56px;font-size:1.5rem"><i class="fas fa-chart-pie"></i></div>
+      <div class="fw-600">Attendance Report</div>
+      <p class="text-muted text-xs mt-1">Monthly class-wise attendance summary</p>
+    </div>
+  </a>
+  <a href="{{ url_for('report_results') }}" class="card card-hover" style="text-decoration:none">
+    <div class="card-body" style="text-align:center;padding:2rem 1.5rem">
+      <div class="stat-icon purple" style="margin:0 auto 1rem;width:56px;height:56px;font-size:1.5rem"><i class="fas fa-trophy"></i></div>
+      <div class="fw-600">Result Report</div>
+      <p class="text-muted text-xs mt-1">Exam results &amp; grade analysis</p>
+    </div>
+  </a>
+  <a href="{{ url_for('report_fees') }}" class="card card-hover" style="text-decoration:none">
+    <div class="card-body" style="text-align:center;padding:2rem 1.5rem">
+      <div class="stat-icon green" style="margin:0 auto 1rem;width:56px;height:56px;font-size:1.5rem"><i class="fas fa-hand-holding-usd"></i></div>
+      <div class="fw-600">Fee Collection Report</div>
+      <p class="text-muted text-xs mt-1">Fee collection &amp; outstanding summary</p>
+    </div>
+  </a>
+  <a href="{{ url_for('report_students') }}" class="card card-hover" style="text-decoration:none">
+    <div class="card-body" style="text-align:center;padding:2rem 1.5rem">
+      <div class="stat-icon orange" style="margin:0 auto 1rem;width:56px;height:56px;font-size:1.5rem"><i class="fas fa-user-graduate"></i></div>
+      <div class="fw-600">Student Report</div>
+      <p class="text-muted text-xs mt-1">Student enrollment &amp; class-wise breakdown</p>
+    </div>
+  </a>
+  <a href="{{ url_for('payroll') }}" class="card card-hover" style="text-decoration:none">
+    <div class="card-body" style="text-align:center;padding:2rem 1.5rem">
+      <div class="stat-icon teal" style="margin:0 auto 1rem;width:56px;height:56px;font-size:1.5rem"><i class="fas fa-money-check-alt"></i></div>
+      <div class="fw-600">Payroll Report</div>
+      <p class="text-muted text-xs mt-1">Staff salary &amp; payroll records</p>
+    </div>
+  </a>
+  <a href="{{ url_for('analytics') }}" class="card card-hover" style="text-decoration:none">
+    <div class="card-body" style="text-align:center;padding:2rem 1.5rem">
+      <div class="stat-icon pink" style="margin:0 auto 1rem;width:56px;height:56px;font-size:1.5rem"><i class="fas fa-brain"></i></div>
+      <div class="fw-600">AI Analytics</div>
+      <p class="text-muted text-xs mt-1">Intelligent performance predictions</p>
+    </div>
+  </a>
+</div>
+{% endblock %}

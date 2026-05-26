@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Edit Hostel{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('hostel') }}">Hostel</a><span class="sep">/</span><span>Edit</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Edit Hostel</h1><p class="page-subtitle">Update hostel details</p></div>
+  <a href="{{ url_for('hostel') }}" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card"><div class="card-body">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Hostel Name <span class="req">*</span></label>
+        <input type="text" name="hostel_name" class="form-control" required value="{{ hostel.hostel_name }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Hostel Type</label>
+        <select name="hostel_type" class="form-control">
+          {% for t in ['Boys', 'Girls', 'Mixed'] %}
+          <option value="{{ t }}" {{ 'selected' if hostel.hostel_type == t }}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Total Rooms</label>
+        <input type="number" name="total_rooms" class="form-control" value="{{ hostel.total_rooms or 0 }}" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Total Capacity</label>
+        <input type="number" name="total_capacity" class="form-control" value="{{ hostel.total_capacity or 0 }}" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Warden Name</label>
+        <input type="text" name="warden_name" class="form-control" value="{{ hostel.warden_name or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Warden Phone</label>
+        <input type="text" name="warden_phone" class="form-control" value="{{ hostel.warden_phone or '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Monthly Fee</label>
+        <input type="number" name="monthly_fee" class="form-control" step="0.01" value="{{ hostel.monthly_fee or '' }}">
+      </div>
+      <div class="form-group form-group-full">
+        <label class="form-label">Facilities</label>
+        <textarea name="facilities" class="form-control" rows="3">{{ hostel.facilities or '' }}</textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Hostel</button>
+      <a href="{{ url_for('hostel') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

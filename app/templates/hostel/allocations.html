@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Hostel Allocations{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-bed"></i> Hostel Allocations</h1>
+  <a href="{{ url_for('hostel_allocate') }}" class="btn btn-primary">
+    <i class="fas fa-plus"></i> New Allocation
+  </a>
+</div>
+<div class="card">
+  <div class="card-body">
+    {% if allocations %}
+    <table class="table table-hover">
+      <thead>
+        <tr><th>#</th><th>Student</th><th>Roll No.</th><th>Hostel</th>
+            <th>Room</th><th>Check-In</th><th>Monthly Fee</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for a in allocations %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ a.student_name }}</td>
+          <td>{{ a.roll_number }}</td>
+          <td>{{ a.hostel_name }}</td>
+          <td>{{ a.room_number }}</td>
+          <td>{{ a.check_in_date }}</td>
+          <td>Rs. {{ "%.2f"|format(a.monthly_fee or 0) }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('hostel_vacate', alloc_id=a.allocation_id) }}"
+                  onsubmit="return confirm('Vacate this student from hostel?')">
+              <button type="submit" class="btn btn-sm btn-danger">
+                <i class="fas fa-sign-out-alt"></i> Vacate
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-4"><p class="text-muted">No active hostel allocations.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

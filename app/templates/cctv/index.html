@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}CCTV Monitoring{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>CCTV Monitoring</span>{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">CCTV Monitoring</h1>
+    <p class="page-subtitle">{{ items|length }} camera(s) registered</p>
+  </div>
+
+  <div class="page-actions">
+    <a href="{{ url_for('add_cctv') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Add Camera
+    </a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#28a745">
+      <i class="fas fa-video"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-value">{{ items|selectattr('status','eq','Active')|list|length }}</span>
+      <span class="stat-label">Active</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#dc3545">
+      <i class="fas fa-video-slash"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-value">{{ items|selectattr('status','eq','Faulty')|list|length }}</span>
+      <span class="stat-label">Faulty</span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#6c757d">
+      <i class="fas fa-pause"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-value">{{ items|selectattr('status','eq','Inactive')|list|length }}</span>
+      <span class="stat-label">Inactive</span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+<div class="card-body p-0">
+<table class="data-table">
+
+<thead>
+<tr>
+  <th>#</th>
+  <th>Camera Name</th>
+  <th>Location</th>
+  <th>IP Address</th>
+  <th>Type</th>
+  <th>Resolution</th>
+  <th>Installed</th>
+  <th>Last Maintenance</th>
+  <th>Status</th>
+  <th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+{% for c in items %}
+<tr>
+  <td>{{ loop.index }}</td>
+  <td><strong>{{ c.camera_name }}</strong></td>
+  <td>{{ c.location }}</td>
+  <td>{{ c.ip_address or '—' }}</td>
+  <td>{{ c.camera_type }}</td>
+  <td>{{ c.resolution }}</td>
+  <td>{{ c.installed_date or '—' }}</td>
+  <td>{{ c.last_maintenance or '—' }}</td>
+  <td>{{ c.status }}</td>
+  <td>
+    
+    <form method="POST" action="{{ url_for('delete_cctv', id=c.camera_id) }}" style="display:inline">
+      <button type="submit">Delete</button>
+    </form>
+  </td>
+</tr>
+{% else %}
+<tr>
+  <td colspan="10">No cameras registered.</td>
+</tr>
+{% endfor %}
+</tbody>
+
+</table>
+</div>
+</div>
+
+{% endblock %}

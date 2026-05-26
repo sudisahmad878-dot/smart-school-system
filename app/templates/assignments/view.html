@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }} — Assignment Detail{% endblock %}
+{% block breadcrumb %}
+  <span class="sep">/</span>
+  <a href="{{ url_for('assignments') }}">Assignments</a>
+  <span class="sep">/</span>
+  <span>{{ assignment.title }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-tasks"></i> {{ assignment.title }}</h1>
+    <p class="page-subtitle">Assignment Detail &amp; Submissions</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('edit_assignment', id=assignment.assignment_id) }}" class="btn btn-primary">
+      <i class="fas fa-edit"></i> Edit
+    </a>
+    {% if session.get('role') == 'Student' %}
+    <a href="{{ url_for('submit_assignment', assignment_id=assignment.assignment_id) }}" class="btn btn-success">
+      <i class="fas fa-upload"></i> Submit
+    </a>
+    {% endif %}
+    <a href="{{ url_for('assignments') }}" class="btn btn-ghost">
+      <i class="fas fa-arrow-left"></i> Back
+    </a>
+  </div>
+</div>
+
+<!-- Detail card -->
+<div class="card mb-2">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-info-circle"></i> Assignment Information</h3>
+  </div>
+  <div class="card-body">
+    <div class="form-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));">
+      <div>
+        <div class="text-muted" style="font-size:.78rem;font-weight:600;text-transform:uppercase;">Subject</div>
+        <div style="font-weight:600;margin-top:.2rem;">{{ assignment.subject_name or '—' }}</div>
+      </div>
+      <div>
+        <div class="text-muted" style="font-size:.78rem;font-weight:600;text-transform:uppercase;">Class</div>
+        <div style="font-weight:600;margin-top:.2rem;">{{ (assignment.class_name ~ ' ' ~ assignment.section) if assignment.class_name else '—' }}</div>
+      </div>
+      <div>
+        <div class="text-muted" style="font-size:.78rem;font-weight:600;text-transform:uppercase;">Assigned On</div>
+        <div style="font-weight:600;margin-top:.2rem;">{{ assignment.assigned_date }}</div>
+      </div>
+      <div>
+        <div class="text-muted" style="font-size:.78rem;font-weight:600;text-transform:uppercase;">Due Date</div>
+        <div style="font-weight:700;margin-top:.2rem;" class="{% if assignment.due_date and assignment.due_date|string < today %}text-danger{% endif %}">
+          {{ assignment.due_date }}
+        </div>
+      </div>
+      <div>
+        <div class="text-muted" style="font-size:.78rem;font-weight:600;text-transform:uppercase;">Total Marks</div>
+        <div style="font-size:1.2rem;font-weight:700;margin-top:.2rem;">{{ assignment.total_marks }}</div>
+      </div>
+      <div>
+        <div class="text-muted" style="font-size:.78rem;font-weight:600;text-transform:uppercase;">Status</div>
+        <div style="margin-top:.2rem;">
+          <span class="badge badge-{{ 'success' if assignment.status=='Active' else 'secondary' }}">{{ assignment.status }}</span>
+        </div>
+      </div>
+    </div>
+    {% if assignment.description %}
+    <hr style="margin:1.25rem 0;border-color:var(--border);">
+    <div>
+      <div class="text-muted" style="font-size:.78rem;font-weight:600;text-transform:uppercase;margin-bottom:.5rem;">Description / Instructions</div>
+      <p style="white-space:pre-line;">{{ assignment.description }}</p>
+    </div>
+    {% endif %}
+    {% if assignment.file_attachment %}
+    <div style="margin-top:1rem;">
+      <a href="{{ url_for('static', filename='uploads/' ~ assignment.file_attachment) }}"
+         class="btn btn-ghost" target="_blank">
+        <i class="fas fa-paperclip"></i> Download Attachment
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Submissions -->
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-inbox"></i> Submissions ({{ submissions|length }})</h3>
+  </div>
+  <div class="card-body p-0">
+    {% if submissions %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student</th>
+          <th>Roll No</th>
+          <th>Submitted On</th>
+          <th>Status</th>
+          <th>Marks Awarded</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in submissions %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><strong>{{ s.first_name }} {{ s.last_name }}</strong></td>
+          <td>{{ s.roll_number }}</td>
+          <td>{{ s.submission_date }}</td>
+          <td>
+            <span class="badge badge-{{ 'success' if s.status=='Submitted' else 'warning' }}">
+              {{ s.status }}
+            </span>
+          </td>
+          <td>{{ s.marks_awarded if s.marks_awarded is not none else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center text-muted" style="padding:2rem;">
+      <i class="fas fa-inbox" style="font-size:2rem;opacity:.2;display:block;margin-bottom:.5rem;"></i>
+      No submissions received yet.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

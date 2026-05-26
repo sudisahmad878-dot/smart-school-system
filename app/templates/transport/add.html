@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if vehicle else "Add" }} Vehicle{% endblock %}
+
+{% block breadcrumb %}
+<span class="sep">/</span>
+<a href="{{ url_for('transport') }}">Transport</a>
+<span class="sep">/</span>
+<span>{{ "Edit" if vehicle else "Add" }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">{{ "Edit" if vehicle else "Add New" }} Vehicle</h1>
+</div>
+
+<div class="card">
+<div class="card-body">
+
+<form method="POST">
+
+  <input name="vehicle_number" placeholder="Vehicle Number"
+         value="{{ vehicle.vehicle_number if vehicle else '' }}">
+
+  <input name="route_name" placeholder="Route Name"
+         value="{{ vehicle.route_name if vehicle else '' }}">
+
+  <input name="capacity" placeholder="Capacity"
+         value="{{ vehicle.capacity if vehicle else '' }}">
+
+  <input name="driver_name" placeholder="Driver Name"
+         value="{{ vehicle.driver_name if vehicle else '' }}">
+
+  <input name="gps_tracking_id" placeholder="GPS ID"
+         value="{{ vehicle.gps_tracking_id if vehicle else '' }}">
+
+  <input name="monthly_fee" placeholder="Monthly Fee"
+         value="{{ vehicle.monthly_fee if vehicle else '' }}">
+
+  <button type="submit">Save</button>
+
+</form>
+
+</div>
+</div>
+{% endblock %}

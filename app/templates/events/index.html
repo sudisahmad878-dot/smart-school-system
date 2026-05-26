@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Events Management{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Events</span>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-calendar-alt"></i> Events Management</h1>
+    <p class="page-subtitle">{{ items|length }} event(s) scheduled</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('add_event') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Add Event
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Event Name</th>
+            <th>Type</th>
+            <th>Start Date</th>
+            <th>Venue</th>
+            <th>Organizer</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in items %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ e.event_name }}</strong></td>
+            <td>
+              <span class="badge badge-info">{{ e.event_type }}</span>
+            </td>
+            <td>{{ e.event_date }}</td>
+            <td>{{ e.venue or '—' }}</td>
+            <td>{{ e.organizer or '—' }}</td>
+            <td>
+              <span class="badge badge-{% if e.status == 'Upcoming' %}primary{% elif e.status == 'Ongoing' %}success{% elif e.status == 'Completed' %}secondary{% else %}danger{% endif %}">
+                {{ e.status }}
+              </span>
+            </td>
+            <td>
+              <a href="{{ url_for('edit_event', id=e.event_id) }}" class="btn btn-sm btn-ghost" title="Edit">
+                <i class="fas fa-edit"></i>
+              </a>
+              <form method="POST" action="{{ url_for('delete_event', id=e.event_id) }}"
+                    style="display:inline" onsubmit="return confirm('Delete this event?')">
+                <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center py-5">
+              <i class="fas fa-calendar-times" style="font-size:2.5rem;color:#ccc;display:block;margin-bottom:.75rem;"></i>
+              <strong>No events found.</strong><br>
+              <a href="{{ url_for('add_event') }}" class="btn btn-primary" style="margin-top:.75rem;">
+                <i class="fas fa-plus"></i> Add First Event
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Submit Complaint / Feedback{% endblock %}
+{% block breadcrumb %}
+<span class="sep">/</span><a href="{{ url_for('complaints') }}">Complaints & Feedback</a>
+<span class="sep">/</span><span>Submit</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-comment-dots"></i> Submit Complaint / Feedback</h1>
+    <p class="page-subtitle">Your feedback helps us improve the institution</p>
+  </div>
+  <a href="{{ url_for('complaints') }}" class="btn btn-secondary">
+    <i class="fas fa-arrow-left"></i> Back
+  </a>
+</div>
+
+<div class="card col-md-8">
+  <div class="card-body">
+    <form method="POST">
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-heading"></i> Subject <span class="text-danger">*</span></label>
+        <input type="text" name="subject" class="form-control" required
+               placeholder="Brief subject of your complaint or feedback">
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-tag"></i> Type <span class="text-danger">*</span></label>
+            <select name="type" class="form-control" required>
+              <option value="">— Select Type —</option>
+              <option>Complaint</option>
+              <option>Feedback</option>
+              <option>Suggestion</option>
+              <option>Query</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-folder"></i> Category</label>
+            <select name="category" class="form-control">
+              <option>Academic</option>
+              <option>Administrative</option>
+              <option>Facilities</option>
+              <option>Staff</option>
+              <option>Hostel</option>
+              <option>Transport</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-exclamation-triangle"></i> Priority</label>
+            <select name="priority" class="form-control">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-align-left"></i> Description <span class="text-danger">*</span></label>
+        <textarea name="description" class="form-control" rows="5" required
+                  placeholder="Please describe your complaint or feedback in detail..."></textarea>
+      </div>
+
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-paper-plane"></i> Submit
+        </button>
+        <a href="{{ url_for('complaints') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

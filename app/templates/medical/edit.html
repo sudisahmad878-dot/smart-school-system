@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Edit Medical Record{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-heartbeat"></i> Edit Medical Record — {{ record.student_name }}</h1>
+  <a href="{{ url_for('medical') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card">
+  <div class="card-body">
+    <form method="POST">
+      <div class="row">
+        <div class="col-md-3 form-group">
+          <label>Blood Group</label>
+          <select name="blood_group" class="form-control">
+            <option value="">Unknown</option>
+            {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+            <option {{ 'selected' if record.blood_group==bg }}>{{ bg }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3 form-group">
+          <label>Height (cm)</label>
+          <input type="number" name="height" class="form-control" step="0.01"
+                 value="{{ record.height or '' }}">
+        </div>
+        <div class="col-md-3 form-group">
+          <label>Weight (kg)</label>
+          <input type="number" name="weight" class="form-control" step="0.01"
+                 value="{{ record.weight or '' }}">
+        </div>
+        <div class="col-md-3 form-group">
+          <label>Last Checkup</label>
+          <input type="date" name="last_checkup" class="form-control"
+                 value="{{ record.last_checkup or '' }}">
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Allergies</label>
+          <textarea name="allergies" class="form-control" rows="2">{{ record.allergies or '' }}</textarea>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Chronic Diseases</label>
+          <textarea name="chronic_diseases" class="form-control" rows="2">{{ record.chronic_diseases or '' }}</textarea>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Current Medications</label>
+        <textarea name="current_medications" class="form-control" rows="2">{{ record.current_medications or '' }}</textarea>
+      </div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Emergency Contact Name</label>
+          <input type="text" name="emergency_contact" class="form-control"
+                 value="{{ record.emergency_contact or '' }}">
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Emergency Phone</label>
+          <input type="text" name="emergency_phone" class="form-control"
+                 value="{{ record.emergency_phone or '' }}">
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Doctor Name</label>
+          <input type="text" name="doctor_name" class="form-control"
+                 value="{{ record.doctor_name or '' }}">
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Doctor Phone</label>
+          <input type="text" name="doctor_phone" class="form-control"
+                 value="{{ record.doctor_phone or '' }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Medical Notes</label>
+        <textarea name="medical_notes" class="form-control" rows="3">{{ record.medical_notes or '' }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Record</button>
+      <a href="{{ url_for('medical') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

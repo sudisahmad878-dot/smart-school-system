@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Assignments{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Assignments</span>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Assignments &amp; Homework</h1>
+    <p class="page-subtitle">{{ assignments|length }} assignment(s) total</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('add_assignment') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Create Assignment
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Class</th>
+            <th>Subject</th>
+            <th>Teacher</th>
+            <th>Assigned</th>
+            <th>Due Date</th>
+            <th>Marks</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in assignments %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ a.title }}</strong></td>
+            <td>{{ a.class_name ~ ' ' ~ a.section if a.class_name else '—' }}</td>
+            <td>{{ a.subject_name or '—' }}</td>
+            <td>{{ (a.first_name ~ ' ' ~ a.last_name) if a.first_name else '—' }}</td>
+            <td>{{ a.assigned_date }}</td>
+            <td>
+              {% if a.due_date %}
+                <span class="{% if a.due_date < today %}text-danger{% endif %}">{{ a.due_date }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td>{{ a.total_marks }}</td>
+            <td>
+              <span class="badge badge-{{ 'success' if a.status=='Active' else 'secondary' }}">
+                {{ a.status }}
+              </span>
+            </td>
+            <td style="white-space:nowrap;">
+              <a href="{{ url_for('view_assignment', id=a.assignment_id) }}" class="btn btn-sm btn-ghost" title="View"><i class="fas fa-eye"></i></a>
+              <a href="{{ url_for('edit_assignment', id=a.assignment_id) }}" class="btn btn-sm btn-ghost" title="Edit"><i class="fas fa-edit"></i></a>
+              {% if session.get('role') in ['Student'] %}
+              <a href="{{ url_for('submit_assignment', assignment_id=a.assignment_id) }}" class="btn btn-sm btn-success" title="Submit">
+                <i class="fas fa-upload"></i>
+              </a>
+              {% endif %}
+              {% if session.get('role') in ['Admin','SuperAdmin'] %}
+              <form method="POST" action="{{ url_for('delete_assignment', id=a.assignment_id) }}" style="display:inline" onsubmit="return confirm('Delete this assignment?')">
+                <button type="submit" class="btn btn-sm btn-danger" title="Delete"><i class="fas fa-trash"></i></button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="10" class="text-center text-muted" style="padding:2rem;">
+              <i class="fas fa-tasks" style="font-size:2rem;opacity:.2;display:block;margin-bottom:.5rem;"></i>
+              No assignments found. <a href="{{ url_for('add_assignment') }}">Create one</a>.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

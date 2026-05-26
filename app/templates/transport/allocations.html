@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Transport Allocations{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-bus"></i> Transport Allocations</h1>
+  <a href="{{ url_for('transport_allocate') }}" class="btn btn-primary">
+    <i class="fas fa-plus"></i> New Allocation
+  </a>
+</div>
+<div class="card">
+  <div class="card-body">
+    {% if allocations %}
+    <table class="table table-hover">
+      <thead>
+        <tr><th>#</th><th>Student</th><th>Roll No.</th><th>Vehicle</th>
+            <th>Route</th><th>Pickup</th><th>Drop</th><th>Monthly Fee</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for a in allocations %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ a.student_name }}</td>
+          <td>{{ a.roll_number }}</td>
+          <td>{{ a.vehicle_number }}</td>
+          <td>{{ a.route_name }}</td>
+          <td>{{ a.pickup_point or '—' }}</td>
+          <td>{{ a.drop_point or '—' }}</td>
+          <td>Rs. {{ "%.2f"|format(a.monthly_fee or 0) }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('transport_deallocate', alloc_id=a.alloc_id) }}"
+                  onsubmit="return confirm('Remove this transport allocation?')">
+              <button type="submit" class="btn btn-sm btn-danger">
+                <i class="fas fa-times"></i> Remove
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="text-center py-4"><p class="text-muted">No active transport allocations.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

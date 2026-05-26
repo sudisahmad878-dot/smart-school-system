@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Student Report{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('reports') }}">Reports</a><span>/</span><span>Students</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Student Report</h1><p class="page-subtitle">Enrollment and class-wise breakdown</p></div>
+  <button onclick="window.print()" class="btn btn-ghost"><i class="fas fa-print"></i> Print</button>
+</div>
+<div class="stats-grid mb-2">
+  <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-user-graduate"></i></div><div class="stat-info"><span class="stat-value">{{ total_students }}</span><span class="stat-label">Total Active Students</span></div></div>
+  <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-mars"></i></div><div class="stat-info"><span class="stat-value">{{ male_count }}</span><span class="stat-label">Male Students</span></div></div>
+  <div class="stat-card"><div class="stat-icon pink"><i class="fas fa-venus"></i></div><div class="stat-info"><span class="stat-value">{{ female_count }}</span><span class="stat-label">Female Students</span></div></div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">Class-wise Enrollment</div></div>
+  <div class="card-body p-0">
+    <table class="data-table">
+      <thead><tr><th>Class</th><th>Section</th><th>Total Students</th><th>Male</th><th>Female</th><th>Room</th></tr></thead>
+      <tbody>
+        {% for c in class_data %}
+        <tr>
+          <td class="fw-600">{{ c.class_name }}</td>
+          <td>{{ c.section }}</td>
+          <td>{{ c.student_count }}</td>
+          <td>{{ c.male_count }}</td>
+          <td>{{ c.female_count }}</td>
+          <td>{{ c.room_number or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-cell">No class data available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

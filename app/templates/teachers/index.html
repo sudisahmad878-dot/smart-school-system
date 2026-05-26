@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Teachers{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Teachers</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Teachers</h1><p class="page-subtitle">{{ total }} teacher{{ 's' if total!=1 }} on staff</p></div>
+  <a href="{{ url_for('add_teacher') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Teacher</a>
+</div>
+<div class="card filter-card">
+  <form method="GET" class="filter-form">
+    <div class="filter-group"><i class="fas fa-search"></i><input type="text" name="search" value="{{ search }}" placeholder="Search name, ID or specialization…"/></div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Search</button>
+    <a href="{{ url_for('teachers') }}" class="btn btn-ghost"><i class="fas fa-times"></i></a>
+  </form>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Teacher</th><th>Employee ID</th><th>Specialization</th><th>Experience</th><th>Phone</th><th>Joining Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for t in teachers %}
+          <tr>
+            <td class="text-muted">{{ loop.index + (page-1)*15 }}</td>
+            <td>
+              <div class="name-cell">
+                <div class="avatar-sm" style="background:hsl({{ loop.index*53%360 }},55%,45%)">{{ t.first_name[0] }}</div>
+                <div><div class="fw-600">{{ t.first_name }} {{ t.last_name }}</div><div class="text-xs text-muted">{{ t.email }}</div></div>
+              </div>
+            </td>
+            <td class="mono">{{ t.employee_id }}</td>
+            <td>{{ t.specialization or '—' }}</td>
+            <td>{{ t.experience_years or 0 }} yrs</td>
+            <td>{{ t.phone or '—' }}</td>
+            <td>{{ t.joining_date.strftime('%d %b %Y') if t.joining_date else '—' }}</td>
+            <td><span class="badge badge-{{ 'success' if t.status=='Active' else 'warning' if t.status=='On Leave' else 'danger' }}">{{ t.status }}</span></td>
+            <td>
+              <a href="{{ url_for('view_teacher', id=t.teacher_id) }}" class="btn btn-xs btn-ghost" title="View"><i class="fas fa-eye"></i></a>
+              <a href="{{ url_for('edit_teacher', id=t.teacher_id) }}" class="btn btn-xs btn-ghost" title="Edit"><i class="fas fa-edit"></i></a>
+              <form method="POST" action="{{ url_for('delete_teacher', id=t.teacher_id) }}" onsubmit="return confirm('Delete this teacher?')" style="display:inline">
+                <button type="submit" class="btn btn-xs btn-ghost text-danger" title="Delete"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" class="empty-cell">No teachers found. <a href="{{ url_for('add_teacher') }}">Add one?</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

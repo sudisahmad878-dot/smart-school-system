@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Fee Collection Report{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('reports') }}">Reports</a><span>/</span><span>Fees</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Fee Collection Report</h1><p class="page-subtitle">Monthly fee collection and outstanding summary</p></div>
+</div>
+<div class="card mb-2">
+  <form method="GET" class="filter-form">
+    <div class="filter-group"><i class="fas fa-calendar"></i>
+      <input type="month" name="month" value="{{ month }}" style="border:none;background:transparent"/>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Generate</button>
+    {% if summary %}<button type="button" onclick="window.print()" class="btn btn-ghost"><i class="fas fa-print"></i> Print</button>{% endif %}
+  </form>
+</div>
+{% if summary %}
+<div class="stats-grid mb-2">
+  <div class="stat-card"><div class="stat-icon green"><i class="fas fa-check-circle"></i></div><div class="stat-info"><span class="stat-value">PKR {{ '{:,.0f}'.format(summary.paid) }}</span><span class="stat-label">Collected</span></div></div>
+  <div class="stat-card"><div class="stat-icon orange"><i class="fas fa-clock"></i></div><div class="stat-info"><span class="stat-value">PKR {{ '{:,.0f}'.format(summary.pending) }}</span><span class="stat-label">Pending</span></div></div>
+  <div class="stat-card"><div class="stat-icon red"><i class="fas fa-exclamation-circle"></i></div><div class="stat-info"><span class="stat-value">PKR {{ '{:,.0f}'.format(summary.overdue) }}</span><span class="stat-label">Overdue</span></div></div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">Fee Details — {{ month }}</div></div>
+  <div class="card-body p-0">
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Student</th><th>Fee Type</th><th>Amount Due</th><th>Paid</th><th>Status</th><th>Due Date</th></tr></thead>
+      <tbody>
+        {% for f in fees %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ f.first_name }} {{ f.last_name }}</td>
+          <td>{{ f.fee_type }}</td>
+          <td>PKR {{ '{:,.0f}'.format(f.amount_due) }}</td>
+          <td>PKR {{ '{:,.0f}'.format(f.amount_paid) }}</td>
+          <td><span class="badge badge-{{ 'success' if f.status=='Paid' else 'warning' if f.status=='Partial' else 'danger' }}">{{ f.status }}</span></td>
+          <td>{{ f.due_date.strftime('%d %b %Y') if f.due_date else '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-cell">No fee records found for selected month.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

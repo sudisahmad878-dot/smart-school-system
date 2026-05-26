@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Add Student{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('students') }}">Students</a><span class="sep">/</span><span>Add</span>{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Add New Student</h1>
+    <p class="page-subtitle">Fill in the student information below</p>
+  </div>
+  <a href="{{ url_for('students') }}" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<form method="POST" class="form-sections">
+
+  <!-- Personal Info -->
+  <div class="card form-section">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fas fa-user"></i> Personal Information</h3>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>First Name <span class="req">*</span></label>
+          <input type="text" name="first_name" required placeholder="First name"/>
+        </div>
+        <div class="form-field">
+          <label>Last Name <span class="req">*</span></label>
+          <input type="text" name="last_name" required placeholder="Last name"/>
+        </div>
+        <div class="form-field">
+          <label>Roll Number <span class="req">*</span></label>
+          <input type="text" name="roll_number" required placeholder="e.g. 2024-001"/>
+        </div>
+        <div class="form-field">
+          <label>Admission Number</label>
+          <input type="text" name="admission_number" placeholder="e.g. ADM-2024-001"/>
+        </div>
+        <div class="form-field">
+          <label>Date of Birth</label>
+          <input type="date" name="date_of_birth"/>
+        </div>
+        <div class="form-field">
+          <label>Gender <span class="req">*</span></label>
+          <select name="gender" required>
+            <option value="">-- Select --</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Blood Group</label>
+          <select name="blood_group">
+            <option value="">-- Select --</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option>
+            <option>AB+</option><option>AB-</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Religion</label>
+          <input type="text" name="religion" placeholder="Religion"/>
+        </div>
+        <div class="form-field">
+          <label>Nationality</label>
+          <input type="text" name="nationality" value="Pakistani" placeholder="Nationality"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Academic Info -->
+  <div class="card form-section">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fas fa-graduation-cap"></i> Academic Information</h3>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Class</label>
+          <select name="class_id">
+            <option value="">-- Select Class --</option>
+            {% for c in classes %}
+            <option value="{{ c.class_id }}">{{ c.class_name }} — Section {{ c.section }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Admission Date <span class="req">*</span></label>
+          <input type="date" name="admission_date" required/>
+        </div>
+        <div class="form-field">
+          <label>Status</label>
+          <select name="status">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Info -->
+  <div class="card form-section">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fas fa-phone"></i> Contact Information</h3>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Phone</label>
+          <input type="tel" name="phone" placeholder="+92-3XX-XXXXXXX"/>
+        </div>
+        <div class="form-field">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="student@email.com"/>
+        </div>
+        <div class="form-field">
+          <label>City</label>
+          <input type="text" name="city" placeholder="City"/>
+        </div>
+        <div class="form-field form-field-full">
+          <label>Address</label>
+          <textarea name="address" rows="2" placeholder="Full address…"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Info -->
+  <div class="card form-section">
+    <div class="card-header">
+      <h3 class="card-title"><i class="fas fa-users"></i> Parent / Guardian</h3>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Parent / Guardian Name</label>
+          <input type="text" name="parent_name" placeholder="Full name"/>
+        </div>
+        <div class="form-field">
+          <label>Parent Phone</label>
+          <input type="tel" name="parent_phone" placeholder="+92-3XX-XXXXXXX"/>
+        </div>
+        <div class="form-field">
+          <label>Parent Email</label>
+          <input type="email" name="parent_email" placeholder="parent@email.com"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-save"></i> Save Student</button>
+    <a href="{{ url_for('students') }}" class="btn btn-ghost btn-lg">Cancel</a>
+  </div>
+
+</form>
+{% endblock %}

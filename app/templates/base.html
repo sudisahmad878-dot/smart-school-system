@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}School Management System{% endblock %} — {{ school_name }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ── SIDEBAR ───────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="brand-logo">
+      <span class="logo-icon"><i class="fas fa-graduation-cap"></i></span>
+      <div class="brand-text">
+        <span class="brand-name">{{ school_name }}</span>
+        <span class="brand-year">AY {{ academic_year }}</span>
+      </div>
+    </div>
+    <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">
+      {% if session.profile_photo %}
+        <img src="{{ url_for('static', filename='uploads/' + session.profile_photo) }}" alt="Profile"/>
+      {% else %}
+        <span>{{ session.username[0].upper() if session.username else 'U' }}</span>
+      {% endif %}
+    </div>
+    <div class="user-info">
+      <span class="user-name">{{ session.username }}</span>
+      <span class="user-role badge-role">{{ session.user_role }}</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <span class="nav-section-title">Main</span>
+      <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <i class="fas fa-th-large"></i><span>Dashboard</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-section-title">Academic</span>
+      <a href="{{ url_for('students') }}" class="nav-link {% if request.endpoint and 'student' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-user-graduate"></i><span>Students</span>
+      </a>
+      <a href="{{ url_for('teachers') }}" class="nav-link {% if request.endpoint and 'teacher' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-chalkboard-teacher"></i><span>Teachers</span>
+      </a>
+      <a href="{{ url_for('classes') }}" class="nav-link {% if request.endpoint and 'class' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-door-open"></i><span>Classes</span>
+      </a>
+      <a href="{{ url_for('subjects') }}" class="nav-link {% if request.endpoint and 'subject' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-book"></i><span>Subjects</span>
+      </a>
+      <a href="{{ url_for('attendance') }}" class="nav-link {% if request.endpoint and 'attendance' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-clipboard-check"></i><span>Attendance</span>
+      </a>
+      <a href="{{ url_for('exams') }}" class="nav-link {% if request.endpoint and 'exam' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-file-alt"></i><span>Examinations</span>
+      </a>
+      <a href="{{ url_for('results') }}" class="nav-link {% if request.endpoint and 'result' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-poll"></i><span>Results</span>
+      </a>
+      <a href="{{ url_for('assignments') }}" class="nav-link {% if request.endpoint and 'assignment' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-tasks"></i><span>Assignments</span>
+      </a>
+      <a href="{{ url_for('timetable') }}" class="nav-link {% if request.endpoint and 'timetable' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-calendar-alt"></i><span>Timetable</span>
+      </a>
+      <a href="{{ url_for('online_classes') }}" class="nav-link {% if request.endpoint and 'online_class' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-video"></i><span>Online Classes</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-section-title">Administrative</span>
+      <a href="{{ url_for('parents') }}" class="nav-link {% if request.endpoint and 'parent' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-users"></i><span>Parents</span>
+      </a>
+      <a href="{{ url_for('library') }}" class="nav-link {% if request.endpoint and ('book' in request.endpoint or request.endpoint=='library') %}active{% endif %}">
+        <i class="fas fa-book-open"></i><span>Library</span>
+      </a>
+      <a href="{{ url_for('hostel') }}" class="nav-link {% if request.endpoint and request.endpoint in ['hostel','add_hostel','hostel_rooms','add_hostel_room'] %}active{% endif %}">
+        <i class="fas fa-building"></i><span>Hostel</span>
+      </a>
+      <a href="{{ url_for('hostel_allocations') }}" class="nav-link {% if request.endpoint and ('hostel_alloc' in request.endpoint or 'hostel_vacate' in request.endpoint) %}active{% endif %}">
+        <i class="fas fa-bed"></i><span>Hostel Allocation</span>
+      </a>
+      <a href="{{ url_for('transport') }}" class="nav-link {% if request.endpoint and request.endpoint in ['transport','add_transport','delete_transport'] %}active{% endif %}">
+        <i class="fas fa-bus"></i><span>Transport</span>
+      </a>
+      <a href="{{ url_for('transport_allocations') }}" class="nav-link {% if request.endpoint and ('transport_alloc' in request.endpoint or 'transport_deallocate' in request.endpoint) %}active{% endif %}">
+        <i class="fas fa-route"></i><span>Transport Allocation</span>
+      </a>
+      <a href="{{ url_for('events') }}" class="nav-link {% if request.endpoint and 'event' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-calendar-star"></i><span>Events</span>
+      </a>
+      <a href="{{ url_for('inventory') }}" class="nav-link {% if request.endpoint and 'inventory' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-boxes"></i><span>Inventory</span>
+      </a>
+      <a href="{{ url_for('cctv') }}" class="nav-link {% if request.endpoint and 'cctv' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-video"></i><span>CCTV</span>
+      </a>
+      <a href="{{ url_for('complaints') }}" class="nav-link {% if request.endpoint and 'complaint' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-comment-alt"></i><span>Complaints</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-section-title">Finance</span>
+      <a href="{{ url_for('fees') }}" class="nav-link {% if request.endpoint and request.endpoint in ['fees','add_fee','delete_fee'] %}active{% endif %}">
+        <i class="fas fa-hand-holding-usd"></i><span>Fee Management</span>
+      </a>
+      <a href="{{ url_for('fee_structure') }}" class="nav-link {% if request.endpoint and 'fee_structure' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-layer-group"></i><span>Fee Structure</span>
+      </a>
+      <a href="{{ url_for('scholarships') }}" class="nav-link {% if request.endpoint and 'scholarship' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-award"></i><span>Scholarships</span>
+      </a>
+      <a href="{{ url_for('payroll') }}" class="nav-link {% if request.endpoint and 'payroll' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-money-check-alt"></i><span>Payroll</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-section-title">Analytics &amp; Communication</span>
+      <a href="{{ url_for('analytics') }}" class="nav-link {% if request.endpoint and 'analytic' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-brain"></i><span>AI Analytics</span>
+      </a>
+      <a href="{{ url_for('biometric') }}" class="nav-link {% if request.endpoint and 'biometric' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-fingerprint"></i><span>Biometric</span>
+      </a>
+      <a href="{{ url_for('medical') }}" class="nav-link {% if request.endpoint and 'medical' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-heartbeat"></i><span>Medical Records</span>
+      </a>
+      <a href="{{ url_for('notifications') }}" class="nav-link {% if request.endpoint and 'notification' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-bell"></i><span>Notifications
+          {% if unread_notifs > 0 %}<span class="badge-count">{{ unread_notifs }}</span>{% endif %}
+        </span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-section-title">Reports</span>
+      <a href="{{ url_for('reports') }}" class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">
+        <i class="fas fa-chart-bar"></i><span>Reports</span>
+      </a>
+      <a href="{{ url_for('attendance_report_main') }}" class="nav-link {% if request.endpoint and 'attendance_report' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-chart-pie"></i><span>Attendance Report</span>
+      </a>
+      <a href="{{ url_for('report_results') }}" class="nav-link {% if request.endpoint == 'report_results' %}active{% endif %}">
+        <i class="fas fa-trophy"></i><span>Results Report</span>
+      </a>
+      <a href="{{ url_for('report_fees') }}" class="nav-link {% if request.endpoint == 'report_fees' %}active{% endif %}">
+        <i class="fas fa-hand-holding-usd"></i><span>Fee Report</span>
+      </a>
+      <a href="{{ url_for('report_students') }}" class="nav-link {% if request.endpoint == 'report_students' %}active{% endif %}">
+        <i class="fas fa-user-graduate"></i><span>Student Report</span>
+      </a>
+    </div>
+
+    {% if session.user_role in ['SuperAdmin', 'Admin'] %}
+    <div class="nav-section">
+      <span class="nav-section-title">System</span>
+      <a href="{{ url_for('settings') }}" class="nav-link {% if request.endpoint and ('setting' in request.endpoint or 'user' in request.endpoint) %}active{% endif %}">
+        <i class="fas fa-cog"></i><span>Settings & Users</span>
+      </a>
+    </div>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{{ url_for('change_password') }}" class="footer-link"><i class="fas fa-key"></i><span>Change Password</span></a>
+    <a href="{{ url_for('logout') }}" class="footer-link logout"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+  </div>
+</aside>
+
+<!-- ── MAIN CONTENT ───────────────────────────────────────────── -->
+<div class="main-wrapper" id="mainWrapper">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-toggle" id="mobileToggle"><i class="fas fa-bars"></i></button>
+      <div class="breadcrumb-trail">
+        <a href="{{ url_for('dashboard') }}">Home</a>
+        {% block breadcrumb %}{% endblock %}
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-date">
+        <i class="far fa-calendar-alt"></i>
+        <span id="currentDate"></span>
+      </div>
+      <a href="{{ url_for('notifications') }}" class="topbar-icon">
+        <i class="fas fa-bell"></i>
+        {% if unread_notifs > 0 %}<span class="notif-dot">{{ unread_notifs }}</span>{% endif %}
+      </a>
+      <div class="topbar-user-chip">
+        <span>{{ session.username }}</span>
+        <i class="fas fa-chevron-down"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  <div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+      <div class="flash-alert flash-{{ category }}">
+        <i class="fas {% if category=='success' %}fa-check-circle{% elif category=='danger' %}fa-times-circle{% elif category=='warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+        <span>{{ message }}</span>
+        <button class="flash-close" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+      </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <!-- Page Content -->
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="page-footer">
+    <span>© {{ current_year }} {{ school_name }} — School Management System</span>
+    <span>v1.0.0 | Powered by Flask + MySQL</span>
+  </footer>
+</div>
+
+<!-- Overlay for mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

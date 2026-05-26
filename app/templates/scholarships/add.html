@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if scholarship else "Add" }} Scholarship{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('scholarships') }}">Scholarships</a><span class="sep">/</span><span>{{ "Edit" if scholarship else "Add" }}</span>{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">{{ "Edit" if scholarship else "Add New" }} Scholarship</h1>
+</div>
+
+<div class="card">
+<div class="card-body">
+
+<form method="POST">
+
+  <input name="scholarship_name" placeholder="Scholarship Name" value="{{ scholarship.scholarship_name if scholarship else '' }}">
+
+  <select name="scholarship_type">
+    <option>Merit</option>
+    <option>Need-Based</option>
+    <option>Sports</option>
+    <option>Special</option>
+    <option>Government</option>
+  </select>
+
+  <input type="number" name="amount" placeholder="Amount (PKR)">
+  <input type="number" name="percentage" placeholder="Percentage">
+  <input name="funded_by" placeholder="Funded By">
+  <input name="academic_year" placeholder="Academic Year">
+
+  <select name="is_active">
+    <option value="1">Active</option>
+    <option value="0">Inactive</option>
+  </select>
+
+  <textarea name="description" placeholder="Description"></textarea>
+  <textarea name="criteria" placeholder="Eligibility Criteria"></textarea>
+
+  <button type="submit">Save</button>
+
+</form>
+
+</div>
+</div>
+
+{% endblock %}

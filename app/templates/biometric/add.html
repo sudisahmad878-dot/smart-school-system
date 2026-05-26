@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Log Biometric Entry{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('biometric') }}">Biometric</a><span class="sep">/</span><span>Log Entry</span>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Log Biometric Entry</h1>
+    <p class="page-subtitle">Record a fingerprint scan event for student, staff, or faculty</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:720px">
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label class="form-label">User <span class="req">*</span></label>
+          <select name="user_id" class="form-control" required>
+            <option value="">— Select User —</option>
+            {% for u in users %}
+              <option value="{{ u.user_id }}">{{ u.username }} ({{ u.role }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">User Type <span class="req">*</span></label>
+          <select name="user_type" class="form-control" required>
+            <option value="Student">Student</option>
+            <option value="Teacher">Teacher</option>
+            <option value="Staff">Staff</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Scan Type <span class="req">*</span></label>
+          <select name="scan_type" class="form-control" required>
+            <option value="Check-In">Check-In</option>
+            <option value="Check-Out">Check-Out</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Scan Date &amp; Time <span class="req">*</span></label>
+          <input type="datetime-local" name="scan_datetime" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Fingerprint ID</label>
+          <input type="text" name="fingerprint_id" class="form-control" placeholder="e.g. FP-00123">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Device ID</label>
+          <input type="text" name="device_id" class="form-control" placeholder="e.g. BIO-001">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" name="location" class="form-control" placeholder="e.g. Main Gate, Lab Block">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-control">
+            <option value="Verified" selected>Verified</option>
+            <option value="Pending">Pending</option>
+            <option value="Failed">Failed</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label">Remarks</label>
+          <input type="text" name="remarks" class="form-control" placeholder="Any notes…">
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-fingerprint"></i> Save Entry
+        </button>
+        <a href="{{ url_for('biometric') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

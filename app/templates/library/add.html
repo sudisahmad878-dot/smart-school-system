@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if book else "Add" }} Book{% endblock %}
+{% block content %}
+<h1>{{ "Edit" if book else "Add New" }} Book</h1>
+
+<form method="POST">
+  <input name="title" placeholder="Title" value="{{ book.title if book else '' }}">
+  <input name="author" placeholder="Author" value="{{ book.author if book else '' }}">
+  <input name="isbn" placeholder="ISBN" value="{{ book.isbn if book else '' }}">
+
+  <button type="submit">Save</button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Add Medical Record{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('medical') }}">Medical</a><span class="sep">/</span><span>Add</span>{% endblock %}
+
+{% block content %}
+<h1>Add Medical Record</h1>
+
+<form method="POST">
+
+<select name="student_id">
+  {% for s in students %}
+    <option value="{{ s.student_id }}">{{ s.first_name }} {{ s.last_name }}</option>
+  {% endfor %}
+</select>
+
+<input name="blood_group" placeholder="Blood Group (e.g. A+)">
+<input type="number" step="0.01" min="0" name="height" placeholder="Height in cm (e.g. 170.5)">
+<input type="number" step="0.01" min="0" name="weight" placeholder="Weight in kg (e.g. 65.0)">
+
+<textarea name="allergies" placeholder="Allergies"></textarea>
+<textarea name="chronic_diseases" placeholder="Chronic Diseases"></textarea>
+<textarea name="current_medications" placeholder="Current Medications"></textarea>
+
+<input name="emergency_contact" placeholder="Emergency Contact Name">
+<input name="emergency_phone" placeholder="Emergency Phone">
+<input name="doctor_name" placeholder="Doctor Name">
+<input name="doctor_phone" placeholder="Doctor Phone">
+<textarea name="medical_notes" placeholder="Medical Notes"></textarea>
+
+<input type="date" name="last_checkup">
+
+<button type="submit">Save</button>
+
+</form>
+
+{% endblock %}

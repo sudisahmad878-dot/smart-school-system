@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if camera else "Add" }} Camera{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('cctv') }}">CCTV</a><span class="sep">/</span><span>{{ "Edit" if camera else "Add" }}</span>{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">{{ "Edit" if camera else "Register New" }} Camera</h1>
+</div>
+
+<div class="card">
+<div class="card-body">
+
+<form method="POST">
+
+  <input name="camera_name" placeholder="Camera Name" value="{{ camera.camera_name if camera else '' }}">
+  <input name="location" placeholder="Location" value="{{ camera.location if camera else '' }}">
+  <input name="ip_address" placeholder="IP Address" value="{{ camera.ip_address if camera else '' }}">
+
+  <select name="camera_type">
+    <option value="Indoor">Indoor</option>
+    <option value="Outdoor">Outdoor</option>
+    <option value="PTZ">PTZ</option>
+    <option value="Dome">Dome</option>
+  </select>
+
+  <input name="resolution" placeholder="Resolution" value="{{ camera.resolution if camera else '1080p' }}">
+  <input type="date" name="installed_date">
+  <input type="date" name="last_maintenance">
+
+  <select name="status">
+    <option value="Active">Active</option>
+    <option value="Inactive">Inactive</option>
+    <option value="Faulty">Faulty</option>
+  </select>
+
+  <textarea name="notes" placeholder="Notes">{{ camera.notes if camera else '' }}</textarea>
+
+  <button type="submit">Save</button>
+
+</form>
+
+</div>
+</div>
+
+{% endblock %}

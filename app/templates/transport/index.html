@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Transport Management{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Transport</span>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Transport Management</h1>
+    <p class="page-subtitle">{{ items|length }} vehicle(s) registered</p>
+  </div>
+
+  <div class="page-actions">
+    <a href="{{ url_for('add_transport') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Add Vehicle
+    </a>
+  </div>
+</div>
+
+<div class="card">
+<div class="card-body p-0">
+<div class="table-wrap">
+<table class="data-table">
+
+<thead>
+<tr>
+  <th>#</th>
+  <th>Vehicle No</th>
+  <th>Type</th>
+  <th>Route</th>
+  <th>Capacity</th>
+  <th>Driver</th>
+  <th>GPS ID</th>
+  <th>Monthly Fee</th>
+  <th>Status</th>
+  <th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+{% for v in items %}
+<tr>
+  <td>{{ loop.index }}</td>
+  <td><strong>{{ v.vehicle_number }}</strong></td>
+  <td>{{ v.vehicle_type }}</td>
+  <td>{{ v.route_name }}</td>
+  <td>{{ v.capacity }}</td>
+  <td>
+    {{ v.driver_name or '—' }}<br>
+    <small>{{ v.driver_phone or '' }}</small>
+  </td>
+  <td>{{ v.gps_tracking_id or '—' }}</td>
+  <td>{{ v.monthly_fee }}</td>
+  <td>{{ v.status }}</td>
+  <td>
+    
+
+    <form method="POST"
+          action="{{ url_for('delete_transport', id=v.vehicle_id) }}"
+          style="display:inline">
+      <button type="submit">Delete</button>
+    </form>
+  </td>
+</tr>
+{% else %}
+<tr>
+  <td colspan="10">No vehicles found.</td>
+</tr>
+{% endfor %}
+</tbody>
+
+</table>
+</div>
+</div>
+</div>
+{% endblock %}

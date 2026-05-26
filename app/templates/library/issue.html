@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}Issue Book{% endblock %}
+{% block breadcrumb %}
+<span class="sep">/</span><a href="{{ url_for('library') }}">Library</a>
+<span class="sep">/</span><span>Issue Book</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-hand-holding-open"></i> Issue Book</h1>
+    <p class="page-subtitle">Allocate a book to a student or staff member</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('issued_books') }}" class="btn btn-warning">
+      <i class="fas fa-book-open"></i> View Issued Books
+    </a>
+    <a href="{{ url_for('library') }}" class="btn btn-secondary">
+      <i class="fas fa-arrow-left"></i> Back to Library
+    </a>
+  </div>
+</div>
+
+{% if not books %}
+<div class="card">
+  <div class="card-body text-center" style="padding:3rem;">
+    <i class="fas fa-book-reader" style="font-size:3rem;color:#ccc;display:block;margin-bottom:1rem;"></i>
+    <h4 style="color:#666;">No Books Available</h4>
+    <p class="text-muted">All books are currently issued or the library has no books with available copies.</p>
+    <a href="{{ url_for('add_book') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Books</a>
+  </div>
+</div>
+{% else %}
+
+<!-- Tab switcher -->
+<div style="margin-bottom:1.2rem;">
+  <button type="button" class="btn btn-primary" id="tabStudentBtn" onclick="switchTab('student')">
+    <i class="fas fa-user-graduate"></i> Allocate to Student
+  </button>
+  <button type="button" class="btn btn-ghost" id="tabTeacherBtn" onclick="switchTab('teacher')" style="margin-left:.5rem;">
+    <i class="fas fa-chalkboard-teacher"></i> Allocate to Teacher
+  </button>
+  <button type="button" class="btn btn-ghost" id="tabUserBtn" onclick="switchTab('user')" style="margin-left:.5rem;">
+    <i class="fas fa-user-tie"></i> Issue to Staff / User
+  </button>
+</div>
+
+<!-- STUDENT FORM -->
+<div class="card col-md-7" id="studentForm">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-user-graduate"></i> Allocate Book to Student</h3>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <input type="hidden" name="issue_to" value="student">
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-book"></i> Select Book <span class="text-danger">*</span></label>
+        <select name="book_id" class="form-control" required>
+          <option value="">— Choose Available Book —</option>
+          {% for b in books %}
+          <option value="{{ b.book_id }}">
+            {{ b.title }}{% if b.author %} — {{ b.author }}{% endif %}
+            {% if b.isbn %} (ISBN: {{ b.isbn }}){% endif %}
+            [{{ b.available_copies }} available]
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-user-graduate"></i> Select Student <span class="text-danger">*</span></label>
+        <select name="student_id" class="form-control" required>
+          <option value="">— Choose Student —</option>
+          {% for s in students %}
+          <option value="{{ s.student_id }}">
+            {{ s.first_name }} {{ s.last_name }}
+            {% if s.roll_number %} (Roll: {{ s.roll_number }}){% endif %}
+          </option>
+          {% endfor %}
+        </select>
+        <small class="form-text text-muted">Only active students are shown.</small>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-calendar-alt"></i> Issue Date <span class="text-danger">*</span></label>
+            <input type="date" name="issue_date" class="form-control" required value="{{ today }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-calendar-check"></i> Due Date <span class="text-danger">*</span></label>
+            <input type="date" name="due_date" class="form-control" required value="{{ due_default }}">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:1rem;">
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fas fa-check-circle"></i> Allocate to Student
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TEACHER FORM -->
+<div class="card col-md-7" id="teacherForm" style="display:none;">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-chalkboard-teacher"></i> Allocate Book to Teacher</h3>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <input type="hidden" name="issue_to" value="teacher">
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-book"></i> Select Book <span class="text-danger">*</span></label>
+        <select name="book_id" class="form-control" required>
+          <option value="">— Choose Available Book —</option>
+          {% for b in books %}
+          <option value="{{ b.book_id }}">
+            {{ b.title }}{% if b.author %} — {{ b.author }}{% endif %}
+            {% if b.isbn %} (ISBN: {{ b.isbn }}){% endif %}
+            [{{ b.available_copies }} available]
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-chalkboard-teacher"></i> Select Teacher <span class="text-danger">*</span></label>
+        <select name="teacher_id" class="form-control" required>
+          <option value="">— Choose Teacher —</option>
+          {% for t in teachers %}
+          <option value="{{ t.teacher_id }}">
+            {{ t.first_name }} {{ t.last_name }}
+            {% if t.employee_id %} (ID: {{ t.employee_id }}){% endif %}
+            {% if t.specialization %} — {{ t.specialization }}{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+        <small class="form-text text-muted">Only active teachers are shown.</small>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-calendar-alt"></i> Issue Date <span class="text-danger">*</span></label>
+            <input type="date" name="issue_date" class="form-control" required value="{{ today }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-calendar-check"></i> Due Date <span class="text-danger">*</span></label>
+            <input type="date" name="due_date" class="form-control" required value="{{ due_default }}">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:1rem;">
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fas fa-check-circle"></i> Allocate to Teacher
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- STAFF/USER FORM -->
+<div class="card col-md-7" id="userForm" style="display:none;">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-user-tie"></i> Issue Book to Staff / User</h3>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <input type="hidden" name="issue_to" value="user">
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-book"></i> Select Book <span class="text-danger">*</span></label>
+        <select name="book_id" class="form-control" required>
+          <option value="">— Choose Available Book —</option>
+          {% for b in books %}
+          <option value="{{ b.book_id }}">
+            {{ b.title }}{% if b.author %} — {{ b.author }}{% endif %}
+            {% if b.isbn %} (ISBN: {{ b.isbn }}){% endif %}
+            [{{ b.available_copies }} available]
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-user"></i> Issue To (User) <span class="text-danger">*</span></label>
+        <select name="user_id" class="form-control" required>
+          <option value="">— Choose Staff / User —</option>
+          {% for u in users %}
+          <option value="{{ u.user_id }}">{{ u.username }} ({{ u.role }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-calendar-alt"></i> Issue Date <span class="text-danger">*</span></label>
+            <input type="date" name="issue_date" class="form-control" required value="{{ today }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-calendar-check"></i> Due Date <span class="text-danger">*</span></label>
+            <input type="date" name="due_date" class="form-control" required value="{{ due_default }}">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:1rem;">
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fas fa-check-circle"></i> Issue Book
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function switchTab(tab) {
+  var sf = document.getElementById('studentForm');
+  var tf = document.getElementById('teacherForm');
+  var uf = document.getElementById('userForm');
+  var sb = document.getElementById('tabStudentBtn');
+  var tb = document.getElementById('tabTeacherBtn');
+  var ub = document.getElementById('tabUserBtn');
+  sf.style.display = 'none';
+  tf.style.display = 'none';
+  uf.style.display = 'none';
+  sb.className = 'btn btn-ghost';
+  tb.className = 'btn btn-ghost';
+  ub.className = 'btn btn-ghost';
+  if (tab === 'student') {
+    sf.style.display = '';
+    sb.className = 'btn btn-primary';
+  } else if (tab === 'teacher') {
+    tf.style.display = '';
+    tb.className = 'btn btn-primary';
+  } else {
+    uf.style.display = '';
+    ub.className = 'btn btn-primary';
+  }
+}
+</script>
+{% endif %}
+{% endblock %}

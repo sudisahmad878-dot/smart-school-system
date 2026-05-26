@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Library Management{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Library</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-book"></i> Library Management</h1>
+    <p class="page-subtitle">{{ items|length }} book(s) in catalog</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('issue_book') }}" class="btn btn-success">
+      <i class="fas fa-hand-holding"></i> Issue Book
+    </a>
+    <a href="{{ url_for('issued_books') }}" class="btn btn-warning">
+      <i class="fas fa-book-open"></i> Issued / Return
+    </a>
+    <a href="{{ url_for('add_book') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Add Book
+    </a>
+  </div>
+</div>
+
+<div class="card filter-card">
+  <form method="GET" class="filter-form">
+    <div class="filter-group">
+      <i class="fas fa-search"></i>
+      <input type="text" name="search" value="{{ search }}" placeholder="Search title, author, ISBN…">
+    </div>
+    <button type="submit" class="btn btn-primary">Search</button>
+    <a href="{{ url_for('library') }}" class="btn btn-ghost">Clear</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>ISBN</th>
+          <th>Category</th>
+          <th>Total</th>
+          <th>Available</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in items %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>
+            <strong>{{ b.title }}</strong>
+            {% if b.edition %}<br><small class="text-muted">Edition: {{ b.edition }}</small>{% endif %}
+          </td>
+          <td>{{ b.author or '—' }}</td>
+          <td>{{ b.isbn or '—' }}</td>
+          <td>{{ b.category or '—' }}</td>
+          <td>{{ b.total_copies }}</td>
+          <td>
+            <span style="font-weight:600;color:{% if b.available_copies > 0 %}#2e7d32{% else %}#b71c1c{% endif %};">
+              {{ b.available_copies }}
+            </span>
+          </td>
+          <td>
+            {% if b.available_copies > 0 %}
+            <span class="badge badge-success">Available</span>
+            {% else %}
+            <span class="badge badge-danger">All Issued</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if b.available_copies > 0 %}
+            <a href="{{ url_for('issue_book') }}" class="btn btn-xs btn-success" title="Issue this book">
+              <i class="fas fa-hand-holding"></i> Issue
+            </a>
+            {% endif %}
+            <a href="{{ url_for('edit_book', book_id=b.book_id) }}" class="btn btn-sm btn-ghost" title="Edit">
+              <i class="fas fa-edit"></i>
+            </a>
+            <form method="POST" action="{{ url_for('delete_book', book_id=b.book_id) }}"
+                  style="display:inline" onsubmit="return confirm('Delete this book?')">
+              <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" class="text-center py-4">
+            <i class="fas fa-book-open" style="font-size:2rem;color:#ccc;display:block;margin-bottom:.5rem;"></i>
+            No books found.
+            {% if search %}<a href="{{ url_for('library') }}">Clear search</a> or {% endif %}
+            <a href="{{ url_for('add_book') }}">Add your first book</a>.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Quick info box -->
+<div class="card" style="margin-top:1rem;background:#f0f7ff;border-left:4px solid #1565c0;">
+  <div class="card-body" style="padding:.85rem 1.25rem;">
+    <strong><i class="fas fa-info-circle" style="color:#1565c0;"></i> How to issue or return a book:</strong>
+    <ul style="margin:.5rem 0 0 1.2rem;padding:0;">
+      <li>Click <strong>"Issue Book"</strong> to assign an available book to a student or staff.</li>
+      <li>Click <strong>"Issued / Return"</strong> to see all currently issued books and click <strong>Return</strong> next to any to mark it as returned.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

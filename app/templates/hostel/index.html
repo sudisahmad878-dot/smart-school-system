@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Hostel Management{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Hostel</span>{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div><h1 class="page-title">Hostel Management</h1></div>
+  <div class="page-actions">
+    <a href="{{ url_for('add_hostel') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Add Hostel
+    </a>
+  </div>
+</div>
+
+<div class="card">
+<div class="card-body p-0">
+<table class="data-table">
+<thead>
+<tr>
+<th>#</th><th>Hostel Name</th><th>Type</th><th>Rooms</th><th>Capacity</th><th>Warden</th><th>Monthly Fee</th><th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+{% for h in items %}
+<tr>
+  <td>{{ loop.index }}</td>
+  <td><strong>{{ h.hostel_name }}</strong></td>
+  <td>{{ h.hostel_type }}</td>
+  <td>{{ h.total_rooms }}</td>
+  <td>{{ h.total_capacity }}</td>
+  <td>{{ h.warden_name or '—' }}</td>
+  <td>{{ h.monthly_fee }}</td>
+  <td>
+    <a href="{{ url_for('edit_hostel', hostel_id=h.hostel_id) }}" class="btn btn-sm btn-ghost"><i class="fas fa-edit"></i></a>
+    <a href="{{ url_for('hostel_rooms', hostel_id=h.hostel_id) }}" class="btn btn-sm btn-info"><i class="fas fa-door-open"></i> Rooms</a>
+    <form method="POST" action="{{ url_for('delete_hostel', id=h.hostel_id) }}" style="display:inline" onsubmit="return confirm('Delete this hostel?')">
+      <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+    </form>
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="8">No hostels found.</td></tr>
+{% endfor %}
+</tbody>
+
+</table>
+</div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Schedule Exam{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('exams') }}">Examinations</a><span class="sep">/</span><span>Schedule</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Schedule Exam</h1><p class="page-subtitle">Create a new examination</p></div>
+</div>
+<div class="card">
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Exam Name <span class="req">*</span></label>
+          <input type="text" name="exam_name" class="form-control" required placeholder="e.g. Mid-Term 2024"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Exam Type <span class="req">*</span></label>
+          <select name="exam_type" class="form-control" required>
+            <option value="">-- Select Type --</option>
+            <option>Unit Test</option><option>Mid Term</option><option>Final</option><option>Mock</option><option>Quiz</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Class</label>
+          <select name="class_id" class="form-control">
+            <option value="">All Classes</option>
+            {% for c in classes %}<option value="{{ c.class_id }}">{{ c.class_name }} {{ c.section }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <select name="subject_id" class="form-control">
+            <option value="">All Subjects</option>
+            {% for s in subjects %}<option value="{{ s.subject_id }}">{{ s.subject_name }} ({{ s.subject_code }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Exam Date <span class="req">*</span></label>
+          <input type="date" name="exam_date" class="form-control" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Start Time</label>
+          <input type="time" name="start_time" class="form-control"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Time</label>
+          <input type="time" name="end_time" class="form-control"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Marks <span class="req">*</span></label>
+          <input type="number" name="total_marks" class="form-control" required value="100" min="1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Passing Marks <span class="req">*</span></label>
+          <input type="number" name="passing_marks" class="form-control" required value="33" min="1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Exam Hall</label>
+          <input type="text" name="exam_hall" class="form-control" placeholder="e.g. Hall A"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Academic Year</label>
+          <input type="text" name="academic_year" class="form-control" value="2024-25"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-control">
+            <option value="Scheduled">Scheduled</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Schedule Exam</button>
+        <a href="{{ url_for('exams') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

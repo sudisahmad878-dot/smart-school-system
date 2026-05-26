@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Result Report{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('reports') }}">Reports</a><span>/</span><span>Results</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Result Report</h1><p class="page-subtitle">Exam-wise result and grade analysis</p></div>
+</div>
+<div class="card mb-2">
+  <form method="GET" class="filter-form">
+    <div class="filter-group"><i class="fas fa-file-alt"></i>
+      <select name="exam_id" class="form-control">
+        <option value="">-- Select Exam --</option>
+        {% for e in exams %}<option value="{{ e.exam_id }}" {{ 'selected' if selected_exam==e.exam_id|string }}>{{ e.exam_name }} ({{ e.exam_date }})</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Generate</button>
+    {% if data %}<button type="button" onclick="window.print()" class="btn btn-ghost"><i class="fas fa-print"></i> Print</button>{% endif %}
+  </form>
+</div>
+{% if data %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Results — {{ exam_info.exam_name if exam_info }}</div>
+    <span class="badge badge-info">{{ data|length }} students</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="data-table">
+      <thead><tr><th>#</th><th>Student</th><th>Roll No</th><th>Marks Obtained</th><th>Total Marks</th><th>Grade</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for r in data %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ r.first_name }} {{ r.last_name }}</td>
+          <td class="mono">{{ r.roll_number }}</td>
+          <td>{{ r.marks_obtained }}</td>
+          <td>{{ exam_info.total_marks if exam_info }}</td>
+          <td><span class="badge badge-{{ 'success' if r.grade in ['A+','A','B'] else 'warning' if r.grade in ['C','D'] else 'danger' }}">{{ r.grade or '—' }}</span></td>
+          <td><span class="badge badge-{{ 'success' if r.is_pass else 'danger' }}">{{ 'Pass' if r.is_pass else 'Fail' }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-cell">No results found for selected exam.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

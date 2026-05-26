@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Scholarships{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Scholarships</span>{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Scholarship Management</h1>
+    <p class="page-subtitle">{{ scholarships|length }} scholarship(s) defined &nbsp;·&nbsp; {{ awarded|length }} awarded</p>
+  </div>
+  <div class="page-actions">
+    {% if session.user_role in ['SuperAdmin','Admin'] %}
+    <a href="{{ url_for('award_scholarship') }}" class="btn btn-secondary">
+      <i class="fas fa-user-plus"></i> Award Scholarship
+    </a>
+    <a href="{{ url_for('add_scholarship') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i> Add Scholarship
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Scholarship Definitions ── -->
+<div class="card" style="margin-bottom:2rem">
+  <div class="card-header" style="padding:1rem 1.5rem;border-bottom:1px solid var(--border)">
+    <h3 style="margin:0;font-size:1rem">Defined Scholarships</h3>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Scholarship Name</th>
+            <th>Type</th>
+            <th>Amount / Percentage</th>
+            <th>Funded By</th>
+            <th>Academic Year</th>
+            <th>Status</th>
+            {% if session.user_role in ['SuperAdmin','Admin'] %}<th>Actions</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in scholarships %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>
+              <div class="fw-600">{{ s.scholarship_name }}</div>
+              {% if s.description %}<div class="text-xs text-muted">{{ s.description[:70] }}{% if s.description|length > 70 %}…{% endif %}</div>{% endif %}
+            </td>
+            <td><span class="badge badge-info">{{ s.scholarship_type }}</span></td>
+            <td>
+              {% if s.amount %}PKR {{ '{:,.0f}'.format(s.amount) }}{% endif %}
+              {% if s.amount and s.percentage %} / {% endif %}
+              {% if s.percentage %}{{ s.percentage }}%{% endif %}
+              {% if not s.amount and not s.percentage %}—{% endif %}
+            </td>
+            <td>{{ s.funded_by or '—' }}</td>
+            <td>{{ s.academic_year or '—' }}</td>
+            <td>
+              <span class="badge badge-{{ 'success' if s.is_active else 'gray' }}">{{ 'Active' if s.is_active else 'Inactive' }}</span>
+            </td>
+            {% if session.user_role in ['SuperAdmin','Admin'] %}
+            <td>
+              <form method="POST" action="{{ url_for('delete_scholarship', id=s.scholarship_id) }}"
+                    style="display:inline" onsubmit="return confirm('Delete this scholarship?')">
+                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+            {% endif %}
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="empty-cell">No scholarships defined yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── Awarded Scholarships ── -->
+<div class="card">
+  <div class="card-header" style="padding:1rem 1.5rem;border-bottom:1px solid var(--border)">
+    <h3 style="margin:0;font-size:1rem">Awarded Scholarships</h3>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Roll No.</th>
+            <th>Scholarship</th>
+            <th>Type</th>
+            <th>Amount / %</th>
+            <th>Funded By</th>
+            <th>Awarded Date</th>
+            <th>Valid Until</th>
+            <th>Status</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in awarded %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td class="fw-600">{{ a.first_name }} {{ a.last_name }}</td>
+            <td>{{ a.roll_number }}</td>
+            <td>{{ a.scholarship_name }}</td>
+            <td><span class="badge badge-info">{{ a.scholarship_type }}</span></td>
+            <td>
+              {% if a.amount %}PKR {{ '{:,.0f}'.format(a.amount) }}{% endif %}
+              {% if a.amount and a.percentage %} / {% endif %}
+              {% if a.percentage %}{{ a.percentage }}%{% endif %}
+              {% if not a.amount and not a.percentage %}—{% endif %}
+            </td>
+            <td>{{ a.funded_by or '—' }}</td>
+            <td>{{ a.awarded_date.strftime('%d %b %Y') if a.awarded_date else '—' }}</td>
+            <td>{{ a.valid_until.strftime('%d %b %Y') if a.valid_until else '—' }}</td>
+            <td>
+              <span class="badge badge-{{
+                'success' if a.status == 'Active' else
+                'danger' if a.status == 'Cancelled' else 'warning'
+              }}">{{ a.status }}</span>
+            </td>
+            <td>{{ a.remarks or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="11" class="empty-cell">
+              No scholarships awarded yet.
+              {% if session.user_role in ['SuperAdmin','Admin'] %}
+              <a href="{{ url_for('award_scholarship') }}">Award one?</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

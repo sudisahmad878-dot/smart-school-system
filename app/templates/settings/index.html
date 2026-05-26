@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Settings & Users{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Settings</span>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Settings & Users</h1><p class="page-subtitle">Manage system users and access control</p></div>
+  <div class="page-actions">
+    {% if session.user_role == 'SuperAdmin' %}
+    <a href="{{ url_for('add_user') }}" class="btn btn-primary"><i class="fas fa-user-plus"></i> Add User</a>
+    {% endif %}
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title"><i class="fas fa-users" style="color:var(--primary)"></i> System Users</div></div>
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>User</th><th>Username</th><th>Role</th><th>Last Login</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td>
+              <div class="name-cell">
+                <div class="avatar-sm" style="background:hsl({{ loop.index*53%360 }},60%,50%)">{{ u.username[0].upper() }}</div>
+                <div><div class="fw-600">{{ u.username }}</div><div class="text-xs text-muted">{{ u.email }}</div></div>
+              </div>
+            </td>
+            <td class="mono">{{ u.username }}</td>
+            <td>
+              <span class="badge badge-{{ 'danger' if u.role=='SuperAdmin' else 'purple' if u.role=='Admin' else 'info' if u.role=='Teacher' else 'gray' }}">{{ u.role }}</span>
+            </td>
+            <td>{{ u.last_login.strftime('%d %b %Y %H:%M') if u.last_login else 'Never' }}</td>
+            <td><span class="badge badge-{{ 'success' if u.is_active else 'danger' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="empty-cell">No users found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Transport Allocation{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-bus"></i> Allocate Student to Transport</h1>
+  <a href="{{ url_for('transport_allocations') }}" class="btn btn-secondary">
+    <i class="fas fa-list"></i> View Allocations
+  </a>
+</div>
+<div class="card col-md-7">
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-group">
+        <label>Select Student *</label>
+        <select name="student_id" class="form-control" required>
+          <option value="">— Choose Student —</option>
+          {% for s in students %}
+          <option value="{{ s.student_id }}">{{ s.name }} ({{ s.roll_number }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Select Vehicle / Route *</label>
+        <select name="vehicle_id" class="form-control" required>
+          <option value="">— Choose Vehicle —</option>
+          {% for v in vehicles %}
+          <option value="{{ v.vehicle_id }}">{{ v.vehicle_number }} — {{ v.route_name }} (Cap: {{ v.capacity }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Pickup Point</label>
+        <input type="text" name="pickup_point" class="form-control" placeholder="e.g. Main Chowk">
+      </div>
+      <div class="form-group">
+        <label>Drop Point</label>
+        <input type="text" name="drop_point" class="form-control" placeholder="e.g. School Gate">
+      </div>
+      <div class="form-group">
+        <label>Start Date *</label>
+        <input type="date" name="start_date" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label>Monthly Fee (Rs.)</label>
+        <input type="number" name="monthly_fee" class="form-control" step="0.01" placeholder="0.00">
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Allocate Transport</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

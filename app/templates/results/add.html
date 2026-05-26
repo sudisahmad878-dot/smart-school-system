@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Add Result{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="fas fa-plus-circle"></i> Add Exam Result</h1></div>
+  <a href="{{ url_for('results') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card">
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Exam *</label>
+          <select name="exam_id" class="form-control" required>
+            <option value="">Select Exam...</option>
+            {% for e in exams %}
+            <option value="{{ e.exam_id }}">{{ e.exam_name }} ({{ e.exam_type }}) — Total: {{ e.total_marks }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Student *</label>
+          <select name="student_id" class="form-control" required>
+            <option value="">Select Student...</option>
+            {% for s in students %}
+            <option value="{{ s.student_id }}">{{ s.first_name }} {{ s.last_name }} ({{ s.roll_number }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Subject *</label>
+          <select name="subject_id" class="form-control" required>
+            <option value="">Select Subject...</option>
+            {% for s in subjects %}
+            <option value="{{ s.subject_id }}">{{ s.subject_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Marks Obtained *</label>
+          <input type="number" name="marks_obtained" class="form-control" step="0.01" min="0" required>
+        </div>
+
+        <div class="form-group">
+          <label>Total Marks (for grade calc)</label>
+          <input type="number" name="total_marks" class="form-control" value="100">
+        </div>
+
+        <div class="form-group">
+          <label>Passing Marks</label>
+          <input type="number" name="passing_marks" class="form-control" value="33">
+        </div>
+
+        <div class="form-group form-group-full">
+          <label>Remarks</label>
+          <textarea name="remarks" class="form-control" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save"></i> Save Result
+        </button>
+        <a href="{{ url_for('results') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

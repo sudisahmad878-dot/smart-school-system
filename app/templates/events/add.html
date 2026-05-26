@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if event else "Add" }} Event{% endblock %}
+{% block breadcrumb %}
+<span class="sep">/</span><a href="{{ url_for('events') }}">Events</a>
+<span class="sep">/</span><span>{{ "Edit" if event else "Add" }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-calendar-plus"></i> {{ "Edit" if event else "Add New" }} Event</h1>
+    <p class="page-subtitle">{% if event %}Update event details{% else %}Create a new school event{% endif %}</p>
+  </div>
+  <a href="{{ url_for('events') }}" class="btn btn-secondary">
+    <i class="fas fa-arrow-left"></i> Back to Events
+  </a>
+</div>
+
+<div class="card col-md-8">
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-heading"></i> Event Name <span class="text-danger">*</span></label>
+        <input type="text" name="event_name" class="form-control" required
+               placeholder="e.g. Annual Sports Day"
+               value="{{ event.event_name if event else '' }}">
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-tag"></i> Event Type <span class="text-danger">*</span></label>
+            <select name="event_type" class="form-control" required>
+              {% for t in ['Academic','Sports','Cultural','Workshop','Meeting','Examination','Holiday','Other'] %}
+              <option value="{{ t }}" {% if event and event.event_type == t %}selected{% endif %}>{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-info-circle"></i> Status</label>
+            <select name="status" class="form-control">
+              {% for s in ['Upcoming','Ongoing','Completed','Cancelled'] %}
+              <option value="{{ s }}" {% if event and event.status == s %}selected{% elif not event and s == 'Upcoming' %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-calendar-alt"></i> Start Date <span class="text-danger">*</span></label>
+            <input type="date" name="event_date" class="form-control" required
+                   value="{{ event.event_date if event else '' }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-calendar-check"></i> End Date</label>
+            <input type="date" name="end_date" class="form-control"
+                   value="{{ event.end_date if event else '' }}">
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-clock"></i> Start Time</label>
+            <input type="time" name="start_time" class="form-control"
+                   value="{{ event.start_time if event else '' }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-clock"></i> End Time</label>
+            <input type="time" name="end_time" class="form-control"
+                   value="{{ event.end_time if event else '' }}">
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-map-marker-alt"></i> Venue</label>
+            <input type="text" name="venue" class="form-control"
+                   placeholder="e.g. School Auditorium"
+                   value="{{ event.venue if event else '' }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="form-label"><i class="fas fa-user-tie"></i> Organizer</label>
+            <input type="text" name="organizer" class="form-control"
+                   placeholder="e.g. Mr. Ahmed"
+                   value="{{ event.organizer if event else '' }}">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label"><i class="fas fa-align-left"></i> Description</label>
+        <textarea name="description" class="form-control" rows="3"
+                  placeholder="Describe the event...">{{ event.description if event else '' }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;">
+          <input type="checkbox" name="is_public" value="1"
+                 {% if not event or event.is_public %}checked{% endif %}>
+          <span><i class="fas fa-globe"></i> Public Event (visible to all)</span>
+        </label>
+      </div>
+
+      <div style="display:flex;gap:.75rem;margin-top:1.25rem;">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save"></i> {{ "Update Event" if event else "Save Event" }}
+        </button>
+        <a href="{{ url_for('events') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

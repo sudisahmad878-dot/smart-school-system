@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Add Parent{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="fas fa-user-plus"></i> Add Parent / Guardian</h1></div>
+  <a href="{{ url_for('parents') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card">
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-grid">
+        <div class="form-group"><label>First Name *</label><input type="text" name="first_name" class="form-control" required></div>
+        <div class="form-group"><label>Last Name *</label><input type="text" name="last_name" class="form-control" required></div>
+        <div class="form-group"><label>Relation *</label>
+          <select name="relation" class="form-control" required>
+            <option value="Father">Father</option>
+            <option value="Mother">Mother</option>
+            <option value="Guardian">Guardian</option>
+          </select></div>
+        <div class="form-group"><label>Phone *</label><input type="text" name="phone" class="form-control" required></div>
+        <div class="form-group"><label>Email</label><input type="email" name="email" class="form-control"></div>
+        <div class="form-group"><label>Occupation</label><input type="text" name="occupation" class="form-control"></div>
+        <div class="form-group"><label>Annual Income</label><input type="number" name="annual_income" class="form-control" step="0.01"></div>
+        <div class="form-group"><label>National ID (CNIC)</label><input type="text" name="national_id" class="form-control"></div>
+        <div class="form-group form-group-full"><label>Address</label><textarea name="address" class="form-control" rows="2"></textarea></div>
+        <div class="form-group form-group-full">
+          <label>Link Students</label>
+          <select name="student_ids" class="form-control" multiple size="5">
+            {% for s in students %}
+            <option value="{{ s.student_id }}">{{ s.first_name }} {{ s.last_name }} ({{ s.roll_number }})</option>
+            {% endfor %}
+          </select>
+          <small class="text-muted">Hold Ctrl/Cmd to select multiple</small>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Parent</button>
+        <a href="{{ url_for('parents') }}" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}View Complaint{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><a href="{{ url_for('complaints') }}">Complaints</a><span class="sep">/</span><span>View</span>{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">{{ complaint.subject }}</h1>
+</div>
+
+<div class="card">
+<div class="card-body">
+
+<p><strong>Type:</strong> {{ complaint.type }}</p>
+<p><strong>Category:</strong> {{ complaint.category }}</p>
+<p><strong>Priority:</strong> {{ complaint.priority }}</p>
+<p><strong>Status:</strong> {{ complaint.status }}</p>
+<p><strong>Description:</strong> {{ complaint.description }}</p>
+
+{% if complaint.resolution %}
+<p><strong>Resolution:</strong> {{ complaint.resolution }}</p>
+{% endif %}
+
+</div>
+</div>
+
+{% endblock %}

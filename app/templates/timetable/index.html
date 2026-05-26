@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Timetable{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Timetable</span>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Timetable Scheduling</h1></div>
+  <div class="page-actions"><a href="{{ url_for('add_timetable') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Entry</a></div>
+</div>
+
+<div class="card filter-card">
+<form method="GET" class="filter-form">
+  <div class="filter-group">
+    <i class="fas fa-door-open"></i>
+    <select name="class_id">
+      <option value="">All Classes</option>
+      {% for c in classes %}
+      <option value="{{ c.class_id }}" {% if class_filter==c.class_id|string %}selected{% endif %}>
+        {{ c.class_name }} {{ c.section }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">View</button>
+</form>
+</div>
+
+{% if class_filter %}
+<div class="card">
+<div class="card-body p-0">
+<div class="table-wrap">
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Day</th>
+      <th>Start</th>
+      <th>End</th>
+      <th>Subject</th>
+      <th>Teacher</th>
+      <th>Room</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+  {% set days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'] %}
+
+  {% for day in days %}
+    {% set day_items = items|selectattr('day_of_week','eq',day)|list %}
+    {% if day_items %}
+      <tr>
+        <td colspan="7" style="background:#f5f5f5;font-weight:bold;padding:8px">
+          {{ day }}
+        </td>
+      </tr>
+
+      {% for t in day_items %}
+      <tr>
+        <td></td>
+        <td>{{ t.start_time }}</td>
+        <td>{{ t.end_time }}</td>
+        <td><strong>{{ t.subject_name }}</strong></td>
+        <td>{{ t.teacher_name or '—' }}</td>
+        <td>{{ t.room_number or '—' }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('delete_timetable', id=t.timetable_id) }}" style="display:inline" onsubmit="return confirm('Delete entry?')">
+            <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+          </form>
+          <a href="{{ url_for('edit_timetable', id=t.timetable_id) }}" class="btn btn-sm btn-ghost"><i class="fas fa-edit"></i></a>
+        </td>
+      </tr>
+      {% endfor %}
+    {% endif %}
+  {% endfor %}
+
+  {% if not items %}
+  <tr>
+    <td colspan="7" class="text-center text-muted">No timetable entries.</td>
+  </tr>
+  {% endif %}
+  </tbody>
+
+</table>
+</div>
+</div>
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center text-muted">
+    <p>Select a class to view its timetable.</p>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

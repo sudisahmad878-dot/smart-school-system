@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Students</span>{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Students</h1>
+    <p class="page-subtitle">{{ total }} student{{ 's' if total != 1 }} registered</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('add_student') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Student</a>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card filter-card">
+  <form method="GET" class="filter-form">
+    <div class="filter-group">
+      <i class="fas fa-search"></i>
+      <input type="text" name="search" value="{{ search }}" placeholder="Search by name or roll no…"/>
+    </div>
+    <div class="filter-group">
+      <i class="fas fa-door-open"></i>
+      <select name="class_id">
+        <option value="">All Classes</option>
+        {% for c in classes %}
+        <option value="{{ c.class_id }}" {% if class_filter == c.class_id|string %}selected{% endif %}>
+          {{ c.class_name }} {{ c.section }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <i class="fas fa-toggle-on"></i>
+      <select name="status">
+        <option value="">All Status</option>
+        <option value="Active"    {% if status_filter=='Active'    %}selected{% endif %}>Active</option>
+        <option value="Inactive"  {% if status_filter=='Inactive'  %}selected{% endif %}>Inactive</option>
+        <option value="Graduated" {% if status_filter=='Graduated' %}selected{% endif %}>Graduated</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Filter</button>
+    <a href="{{ url_for('students') }}" class="btn btn-ghost"><i class="fas fa-times"></i> Clear</a>
+  </form>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Roll No</th>
+            <th>Class</th>
+            <th>Phone</th>
+            <th>Admission</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td class="text-muted">{{ loop.index + (page-1)*15 }}</td>
+            <td>
+              <div class="name-cell">
+                <div class="avatar-sm" style="background: hsl({{ loop.index * 37 % 360 }}, 60%, 50%)">
+                  {{ s.first_name[0] }}
+                </div>
+                <div>
+                  <div class="fw-600">{{ s.first_name }} {{ s.last_name }}</div>
+                  <div class="text-xs text-muted">{{ s.email or '—' }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="mono">{{ s.roll_number }}</td>
+            <td>{{ s.class_name or '—' }} {% if s.section %}({{ s.section }}){% endif %}</td>
+            <td>{{ s.phone or '—' }}</td>
+            <td>{{ s.admission_date.strftime('%d %b %Y') if s.admission_date else '—' }}</td>
+            <td>
+              <span class="badge badge-{{ 'success' if s.status=='Active' else 'warning' if s.status=='Graduated' else 'danger' }}">
+                {{ s.status }}
+              </span>
+            </td>
+            <td>
+              <div class="action-btns">
+                <a href="{{ url_for('view_student', id=s.student_id) }}" class="btn btn-xs btn-ghost" title="View"><i class="fas fa-eye"></i></a>
+                <a href="{{ url_for('edit_student', id=s.student_id) }}" class="btn btn-xs btn-ghost" title="Edit"><i class="fas fa-edit"></i></a>
+                {% if session.user_role == 'SuperAdmin' %}
+                <form method="POST" action="{{ url_for('delete_student', id=s.student_id) }}" onsubmit="return confirm('Delete this student?')" style="display:inline">
+                  <button class="btn btn-xs btn-ghost btn-danger-ghost" title="Delete"><i class="fas fa-trash"></i></button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="empty-cell">No students found. <a href="{{ url_for('add_student') }}">Add one?</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if total_pages > 1 %}
+  <div class="card-footer">
+    <div class="pagination">
+      {% if page > 1 %}<a href="?page={{ page-1 }}&search={{ search }}&class_id={{ class_filter }}&status={{ status_filter }}" class="pg-btn"><i class="fas fa-chevron-left"></i></a>{% endif %}
+      {% for p in range(1, total_pages+1) %}
+        {% if p == page %}<span class="pg-btn active">{{ p }}</span>
+        {% elif p == 1 or p == total_pages or (p >= page-2 and p <= page+2) %}
+          <a href="?page={{ p }}&search={{ search }}&class_id={{ class_filter }}&status={{ status_filter }}" class="pg-btn">{{ p }}</a>
+        {% elif p == page-3 or p == page+3 %}<span class="pg-dots">…</span>{% endif %}
+      {% endfor %}
+      {% if page < total_pages %}<a href="?page={{ page+1 }}&search={{ search }}&class_id={{ class_filter }}&status={{ status_filter }}" class="pg-btn"><i class="fas fa-chevron-right"></i></a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

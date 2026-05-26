@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}500 – Server Error{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div>
+    <div class="error-code">500</div>
+    <div class="error-title">Internal Server Error</div>
+    <p class="error-desc">Something went wrong on our end. Please try again later.</p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary"><i class="fas fa-home"></i> Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

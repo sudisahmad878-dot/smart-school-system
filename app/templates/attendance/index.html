@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block breadcrumb %}<span class="sep">/</span><span>Attendance</span>{% endblock %}
+{% block extra_css %}
+<style>
+.att-summary { display:flex; gap:1rem; margin-bottom:1rem; flex-wrap:wrap; }
+.att-stat { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:.6rem 1.2rem; font-size:.85rem; font-weight:600; }
+.att-row { display:flex; align-items:center; padding:.6rem .75rem; border-bottom:1px solid var(--border); gap:1rem; }
+.att-row:last-child { border-bottom:none; }
+.att-name { font-weight:600; font-size:.9rem; }
+.att-roll { font-size:.78rem; color:var(--text-muted); font-family:monospace; }
+.att-btn { padding:.3rem .75rem; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface-2); cursor:pointer; font-size:.8rem; font-weight:500; transition:all .15s; }
+.att-btn.present.active { background:#22c55e; color:#fff; border-color:#16a34a; }
+.att-btn.absent.active  { background:#ef4444; color:#fff; border-color:#dc2626; }
+.att-btn.late.active    { background:#f59e0b; color:#fff; border-color:#d97706; }
+.att-btn.excused.active { background:#6366f1; color:#fff; border-color:#4f46e5; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">Attendance</h1><p class="page-subtitle">Mark &amp; view daily student attendance</p></div>
+</div>
+
+<!-- Filter / Selector -->
+<div class="card mb-2">
+  <form method="GET" class="filter-form">
+    <div class="filter-group">
+      <i class="fas fa-calendar"></i>
+      <input type="date" name="date" id="att_date" value="{{ att_date }}" class="form-control" style="border:none;background:transparent"/>
+    </div>
+    <div class="filter-group">
+      <i class="fas fa-door-open"></i>
+      <select name="class_id" id="att_class">
+        <option value="">-- Select Class --</option>
+        {% for c in classes %}
+        <option value="{{ c.class_id }}" {% if selected_class == c.class_id|string %}selected{% endif %}>{{ c.class_name }} {{ c.section }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Load</button>
+  </form>
+</div>
+
+{% if students_att %}
+<!-- Summary counts -->
+<div class="att-summary">
+  <div class="att-stat text-success"><i class="fas fa-check"></i> Present: <span id="cntPresent">0</span></div>
+  <div class="att-stat text-danger"><i class="fas fa-times"></i> Absent: <span id="cntAbsent">0</span></div>
+  <div class="att-stat text-warning"><i class="fas fa-clock"></i> Late: <span id="cntLate">0</span></div>
+  <div class="att-stat"><i class="fas fa-user-check"></i> Excused: <span id="cntExcused">0</span></div>
+</div>
+
+<!-- POST form for saving attendance -->
+<form method="POST" action="{{ url_for('attendance') }}" id="attForm">
+  <input type="hidden" name="class_id" value="{{ selected_class }}">
+  <input type="hidden" name="attendance_date" value="{{ att_date }}">
+
+  <div class="card">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 class="card-title"><i class="fas fa-clipboard-check"></i> Mark Attendance</h3>
+      <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Save Attendance</button>
+    </div>
+    <div class="card-body p-0">
+      <div class="att-grid" style="padding:.25rem">
+        {% for s in students_att %}
+        <div class="att-row" id="row-{{ s.student_id }}">
+          <!-- Hidden fields submitted with form -->
+          <input type="hidden" name="student_id" value="{{ s.student_id }}">
+          <input type="hidden" name="status" value="{{ s.att_status or 'Present' }}" id="status-{{ s.student_id }}">
+          <input type="hidden" name="remarks" value="{{ s.att_remarks or '' }}" id="remarks-{{ s.student_id }}">
+
+          <div style="min-width:160px">
+            <div class="att-name">{{ s.first_name }} {{ s.last_name }}</div>
+            <div class="att-roll">Roll: {{ s.roll_number }}</div>
+          </div>
+          <div class="att-options" style="margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap;">
+            <button type="button" class="att-btn present {% if s.att_status=='Present' or not s.att_status %}active{% endif %}"
+                    onclick="setStatus('{{ s.student_id }}','Present',this)">Present</button>
+            <button type="button" class="att-btn absent {% if s.att_status=='Absent' %}active{% endif %}"
+                    onclick="setStatus('{{ s.student_id }}','Absent',this)">Absent</button>
+            <button type="button" class="att-btn late {% if s.att_status=='Late' %}active{% endif %}"
+                    onclick="setStatus('{{ s.student_id }}','Late',this)">Late</button>
+            <button type="button" class="att-btn excused {% if s.att_status=='Excused' %}active{% endif %}"
+                    onclick="setStatus('{{ s.student_id }}','Excused',this)">Excused</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card-footer" style="text-align:right;">
+      <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Save Attendance</button>
+    </div>
+  </div>
+</form>
+
+{% elif selected_class %}
+<div class="card"><div class="card-body text-center text-muted" style="padding:2rem">No active students in this class.</div></div>
+{% else %}
+<div class="card"><div class="card-body text-center text-muted" style="padding:2rem">
+  <i class="fas fa-clipboard-check" style="font-size:2.5rem;opacity:.2"></i><br/><br/>
+  Select a class and date to mark attendance.
+</div></div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+function setStatus(sid, val, btn) {
+  // Update hidden input
+  document.getElementById('status-'+sid).value = val;
+  // Update button active state in this row
+  const row = document.getElementById('row-'+sid);
+  row.querySelectorAll('.att-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateCounts();
+}
+function updateCounts() {
+  document.getElementById('cntPresent').textContent = document.querySelectorAll('.att-btn.present.active').length;
+  document.getElementById('cntAbsent').textContent  = document.querySelectorAll('.att-btn.absent.active').length;
+  document.getElementById('cntLate').textContent    = document.querySelectorAll('.att-btn.late.active').length;
+  document.getElementById('cntExcused').textContent = document.querySelectorAll('.att-btn.excused.active').length;
+}
+updateCounts();
+</script>
+{% endblock %}

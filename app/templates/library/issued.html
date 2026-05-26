@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Issued Books — Library{% endblock %}
+{% block breadcrumb %}
+<span class="sep">/</span><a href="{{ url_for('library') }}">Library</a>
+<span class="sep">/</span><span>Issued Books</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i class="fas fa-book-open"></i> Issued Books</h1>
+    <p class="page-subtitle">Full allocation history — issue date, due date, return date and fines</p>
+  </div>
+  <div class="page-actions">
+    <a href="{{ url_for('issue_book') }}" class="btn btn-success">
+      <i class="fas fa-hand-holding"></i> Issue New Book
+    </a>
+    <a href="{{ url_for('library') }}" class="btn btn-secondary">
+      <i class="fas fa-arrow-left"></i> Back to Library
+    </a>
+  </div>
+</div>
+
+<!-- Summary badges -->
+{% if issues %}
+{% set active  = issues | selectattr('status', 'in', ['Issued','Overdue']) | list %}
+{% set overdue = issues | selectattr('status', 'equalto', 'Overdue')       | list %}
+{% set returned= issues | selectattr('status', 'equalto', 'Returned')      | list %}
+<div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem;">
+  <div class="card" style="flex:1;min-width:140px;padding:.8rem 1.2rem;">
+    <div style="font-size:1.6rem;font-weight:700;color:#1976d2;">{{ active|length }}</div>
+    <div style="color:#666;font-size:.88rem;">Currently Issued</div>
+  </div>
+  <div class="card" style="flex:1;min-width:140px;padding:.8rem 1.2rem;{% if overdue %}border-left:4px solid #e53935;{% endif %}">
+    <div style="font-size:1.6rem;font-weight:700;color:#e53935;">{{ overdue|length }}</div>
+    <div style="color:#666;font-size:.88rem;">Overdue</div>
+  </div>
+  <div class="card" style="flex:1;min-width:140px;padding:.8rem 1.2rem;">
+    <div style="font-size:1.6rem;font-weight:700;color:#388e3c;">{{ returned|length }}</div>
+    <div style="color:#666;font-size:.88rem;">Returned</div>
+  </div>
+  <div class="card" style="flex:1;min-width:140px;padding:.8rem 1.2rem;">
+    <div style="font-size:1.6rem;font-weight:700;color:#f57c00;">{{ issues|length }}</div>
+    <div style="color:#666;font-size:.88rem;">Total Records</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if issues %}
+    <div style="overflow-x:auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Book Title</th>
+          <th>ISBN</th>
+          <th>Issued To</th>
+          <th>Role</th>
+          <th>Issue Date</th>
+          <th>Due Date</th>
+          <th>Return Date</th>
+          <th>Fine (Rs.)</th>
+          <th>Fine Paid</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in issues %}
+        <tr style="
+          {% if i.status == 'Overdue' %}background:#fff3f3;{% endif %}
+          {% if i.status == 'Returned' %}opacity:.75;{% endif %}
+        ">
+          <td>{{ loop.index }}</td>
+          <td><strong>{{ i.title }}</strong></td>
+          <td style="font-size:.85rem;color:#666;">{{ i.isbn or '—' }}</td>
+          <td>
+            <strong>{{ i.issued_to_name }}</strong>
+            {% if i.roll_number %}
+            <br><small style="color:#888;">Roll: {{ i.roll_number }}</small>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge badge-{{ 'info' if i.issued_to_role == 'Student' else 'warning' if i.issued_to_role == 'Teacher' else 'secondary' }}">
+              {{ i.issued_to_role }}
+            </span>
+          </td>
+          <td>{{ i.issue_date }}</td>
+          <td>
+            {{ i.due_date }}
+            {% if i.status == 'Overdue' %}
+            <br><span class="badge badge-danger" style="font-size:.7rem;">OVERDUE</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if i.return_date %}
+              <span style="color:#388e3c;font-weight:600;">{{ i.return_date }}</span>
+            {% else %}
+              <span style="color:#999;">Not returned</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if i.fine_amount and i.fine_amount > 0 %}
+              <span style="color:#e53935;font-weight:600;">{{ '%.2f'|format(i.fine_amount) }}</span>
+            {% else %}
+              <span style="color:#999;">0.00</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if i.fine_amount and i.fine_amount > 0 %}
+              {% if i.fine_paid %}
+                <span class="badge badge-success">Paid</span>
+              {% else %}
+                <span class="badge badge-warning">Unpaid</span>
+              {% endif %}
+            {% else %}
+              <span style="color:#999;">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge badge-{{
+              'danger'  if i.status == 'Overdue'  else
+              'success' if i.status == 'Returned' else
+              'warning'
+            }}">{{ i.status }}</span>
+          </td>
+          <td>
+            {% if i.status in ('Issued', 'Overdue') %}
+            <form method="POST" action="{{ url_for('return_book', issue_id=i.issue_id) }}"
+                  onsubmit="return confirm('Mark this book as returned?')">
+              <button type="submit" class="btn btn-sm btn-success">
+                <i class="fas fa-undo"></i> Return
+              </button>
+            </form>
+            {% else %}
+              <span style="color:#aaa;font-size:.85rem;"><i class="fas fa-check"></i> Done</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <i class="fas fa-check-circle" style="font-size:3rem;color:#4caf50;display:block;margin-bottom:1rem;"></i>
+      <h4>No Book Issues Found</h4>
+      <p class="text-muted">No books have been issued yet. Use "Issue New Book" to lend one out.</p>
+      <a href="{{ url_for('issue_book') }}" class="btn btn-success">
+        <i class="fas fa-hand-holding"></i> Issue a Book
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

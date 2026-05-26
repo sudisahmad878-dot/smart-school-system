@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Payroll Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title"><i class="fas fa-money-check-alt"></i> Payroll Management</h1>
+  <p class="page-subtitle">Manage teacher salaries and payments</p></div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3 class="card-title">Staff Salary Overview</h3></div>
+  <div class="card-body p-0">
+    <table class="table">
+      <thead><tr>
+        <th>Employee ID</th><th>Name</th><th>Specialization</th>
+        <th>Monthly Salary</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+      {% for t in teachers %}
+      <tr>
+        <td>{{ t.employee_id }}</td>
+        <td><strong>{{ t.first_name }} {{ t.last_name }}</strong></td>
+        <td>{{ t.specialization or '-' }}</td>
+        <td class="text-success"><strong>Rs. {{ "{:,.2f}".format(t.salary|float) }}</strong></td>
+        <td><span class="badge badge-success">{{ t.status }}</span></td>
+        <td>
+          <form method="POST" action="{{ url_for('process_payroll', teacher_id=t.teacher_id) }}" class="d-inline">
+            <input type="hidden" name="month" value="{{ now.strftime('%m-%Y') if now else '' }}">
+            <button type="submit" class="btn btn-sm btn-primary" onclick="return confirm('Process salary for this teacher?')">
+              <i class="fas fa-paper-plane"></i> Process
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center text-muted py-4">No active teachers found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header"><h3 class="card-title">Payroll Summary</h3></div>
+  <div class="card-body">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon bg-primary"><i class="fas fa-users"></i></div>
+        <div class="stat-body"><h3>{{ teachers|length }}</h3><p>Active Staff</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon bg-success"><i class="fas fa-rupee-sign"></i></div>
+        <div class="stat-body">
+          <h3>Rs. {{ "{:,.0f}".format(teachers|sum(attribute='salary')|float) }}</h3>
+          <p>Monthly Payroll</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

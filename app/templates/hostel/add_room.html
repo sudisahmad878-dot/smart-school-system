@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Add Room — {{ hostel_info.hostel_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-door-open"></i> Add Room — {{ hostel_info.hostel_name }}</h1>
+  <a href="{{ url_for('hostel_rooms', hostel_id=hostel_info.hostel_id) }}" class="btn btn-secondary">
+    <i class="fas fa-arrow-left"></i> Back to Rooms
+  </a>
+</div>
+<div class="card col-md-6">
+  <div class="card-body">
+    <form method="POST">
+      <div class="form-group">
+        <label>Room Number *</label>
+        <input type="text" name="room_number" class="form-control" required placeholder="e.g. 101">
+      </div>
+      <div class="form-group">
+        <label>Room Type</label>
+        <select name="room_type" class="form-control">
+          <option>Single</option><option selected>Double</option>
+          <option>Triple</option><option>Dormitory</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Capacity</label>
+        <input type="number" name="capacity" class="form-control" value="2" min="1">
+      </div>
+      <div class="form-group">
+        <label>Floor</label>
+        <select name="floor" class="form-control">
+          <option value="Ground">Ground</option>
+          <option value="1st">1st</option>
+          <option value="2nd">2nd</option>
+          <option value="3rd">3rd</option>
+          <option value="4th">4th</option>
+          <option value="5th">5th</option>
+          <option value="6th">6th</option>
+          <option value="7th">7th</option>
+          <option value="8th">8th</option>
+          <option value="9th">9th</option>
+          <option value="10th">10th</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status" class="form-control">
+          <option value="Available">Available</option>
+          <option value="Maintenance">Maintenance</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Add Room</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
